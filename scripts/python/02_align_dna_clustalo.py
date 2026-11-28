@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script: 01_align_and_calculate_distances.py
+Script: 02_align_dna_clustalo.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 2 (Part 1 - MSA Prerequisite) - Multiple Sequence Alignment via Clustal Omega
 Reference Courseware:
@@ -11,22 +11,21 @@ Reference Courseware:
     Clustal Omega, and reading/validating the resulting MSA with `Bio.AlignIO`.
 
 Description:
-  1. Ensures `DAY2/data/input/` contains read-only (0444) copies of Day 1 outputs
-     (`all_sequences_combined.fasta` and `sample_info_table.csv`).
-  2. Runs Clustal Omega (`clustalo`, installed locally in `DAY2/bin/clustalo` or on PATH)
+  1. Checks that the Day 1 combined FASTA is present at
+     `data/processed/all_sequences_combined.fasta`.
+  2. Runs Clustal Omega (`clustalo`, taken from `$CLUSTALO_BIN` if set, otherwise PATH)
      on all 100 unaligned DNA sequences to construct the homologous multiple sequence
-     alignment `DAY2/data/processed/all_sequences_aligned.fasta` and guide tree
-     `DAY2/results/clustalo_guidetree.dnd`.
+     alignment `data/processed/all_sequences_aligned.fasta` and the guide tree
+     `results/tables/clustalo_guidetree.dnd`.
   3. Loads and verifies the resulting alignment using Biopython's `Bio.AlignIO.read()`
      (confirming 100 sequences, exact ID preservation, uniform column length, valid
      ACGT- alphabet, and 100% un-gapped sequence preservation) and writes a run log
-     to `DAY2/results/clustalo_run_log.txt`.
+     to `results/tables/clustalo_run_log.txt`.
 """
 
 import argparse
 import os
 import shutil
-import stat
 import subprocess
 from Bio import AlignIO, SeqIO
 

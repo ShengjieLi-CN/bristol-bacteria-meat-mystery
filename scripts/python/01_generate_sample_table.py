@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script: 03_generate_sample_table_biopython.py
+Script: 01_generate_sample_table.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 1 - Build Sample Information Table & Sequence Statistics
 Reference Courseware:

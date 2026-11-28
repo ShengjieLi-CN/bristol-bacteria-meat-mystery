@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Script: 02_check_sequences_qc.sh
+# Script: 02_qc_sequences.sh
 # Course: BIOLM0052 Introduction to Bioinformatics (2026)
 # Task:   Day 1 - Sequence Quality Control (Count, Traceability, Length, Characters)
 # Description:

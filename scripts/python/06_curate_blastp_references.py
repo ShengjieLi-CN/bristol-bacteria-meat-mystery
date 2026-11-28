@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script: 01_curate_blastp_and_prepare_fastas.py
+Script: 06_curate_blastp_references.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 4 (Step 5) - Protein Function Identification, Taxonomic Classification,
         Selection of 4 Reference Sequences per Representative, Outgroup Preparation,

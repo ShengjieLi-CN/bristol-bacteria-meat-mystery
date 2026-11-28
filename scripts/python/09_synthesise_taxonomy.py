@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-Script: 03_synthesize_taxonomic_judgements.py
+Script: 09_synthesise_taxonomy.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 5 — Synthesise Pairwise Amino Acid Differences, Phylogenetic
         Patristic Distances, Clade Bootstrap Support, Confident Lowest

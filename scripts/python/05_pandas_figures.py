@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script: 03_pandas_matplotlib_analysis.py
+Script: 05_pandas_figures.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 3 - Tabular Data Integration with Pandas & Scientific Visualization with Matplotlib
 Reference Courseware:

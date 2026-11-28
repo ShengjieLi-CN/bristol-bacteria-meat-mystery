@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
-# Script: 02_estimate_trees_bootstrap_and_plot_r.R
+# Script: 03_estimate_tree.R
 # Course: BIOLM0052 Introduction to Bioinformatics (2026)
 # Task:   Day 5 (Step 7) — Evolutionary Model Selection (AIC), Distance (NJ) &
 #         Maximum-Likelihood (ML) Tree Estimation, Outgroup Rooting, Bootstrap

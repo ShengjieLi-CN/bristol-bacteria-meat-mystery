@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ==============================================================================
-Script: 01_protein_msa_and_quality_qc.py
+Script: 08_protein_msa_trimming.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 5 (Step 6 & Step 7 Prep) — 26-Taxon RpoB Protein Multiple Sequence
         Alignment (Clustal Omega), Alignment Quality Inspection, TrimAl

@@ -4,18 +4,18 @@
 # Course: BIOLM0052 Introduction to Bioinformatics (2026)
 # Task:   Day 1 - Prepare the data (Pipeline Analysis Brief Step 1)
 # Description:
-#   1. Uses repository-internal DAY1/data/raw/sequences_by_outlet as the default
-#      primary input so the DAY1 repository is 100% standalone-reproducible.
+#   1. Uses repository-internal data/raw/sequences_by_outlet as the default
+#      primary input so the repository is 100% standalone-reproducible.
 #      (If data/raw/sequences_by_outlet does not exist yet on initial setup,
 #      it bootstraps from ../sequences_by_outlet or a user-supplied path $1.)
 #   2. Enforces read-only permissions (chmod 444) on raw backup FASTA files.
 #   3. Copies all 100 FASTA files into a single working directory
-#      (DAY1/data/processed/sequences_with_outlet/), appending the outlet name
+#      (data/processed/sequences_with_outlet/), appending the outlet name
 #      to each sequence header (>seqXXX_outlet_YY).
 #   4. Combines all modified FASTA files into multi-FASTA files for downstream
 #      R (Week 5 PCoA & clustering) and Python (Week 7/8 ORF & translation).
 # Usage:
-#   bash scripts/01_prepare_fasta.sh [OPTIONAL_EXTERNAL_RAW_DIR]
+#   bash scripts/bash/01_prepare_fasta.sh [OPTIONAL_EXTERNAL_RAW_DIR]
 # ==============================================================================
 
 set -euo pipefail
@@ -33,7 +33,7 @@ COMBINED_BY_OUTLET="${ROOT_DIR}/data/processed/all_sequences_by_outlet.fasta"
 # Determine input source:
 # 1. If user explicitly passed $1, use $1.
 # 2. Otherwise, if repository-internal data/raw/sequences_by_outlet exists, use it directly
-#    (enables standalone reproduction when DAY1 is copied anywhere on its own).
+#    (enables standalone reproduction when the repository is copied anywhere on its own).
 # 3. Otherwise, fallback to ../sequences_by_outlet to bootstrap data/raw/sequences_by_outlet.
 if [[ $# -ge 1 && -n "${1}" ]]; then
     RAW_SOURCE_DIR="$(cd "${1}" && pwd)"
@@ -57,7 +57,7 @@ if [[ "${outlet_dir_count}" -ne 8 || "${orig_count}" -ne 100 ]]; then
     exit 1
 fi
 
-echo "=== [Step 2] Ensuring Read-Only Raw Data Backup in DAY1/data/raw/ ==="
+echo "=== [Step 2] Ensuring Read-Only Raw Data Backup in data/raw/ ==="
 if [[ "${RAW_SOURCE_DIR}" != "${RAW_BACKUP_DIR}" ]]; then
     mkdir -p "${RAW_BACKUP_DIR}"
     # Temporarily allow overwrite if files existed as 444

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
-# Script: 02_run_r_pcoa_kmeans_silhouette.R
+# Script: 01_pcoa_kmeans_silhouette.R
 # Course: BIOLM0052 Introduction to Bioinformatics (2026)
 # Task:   Day 2 (Part 2 - Official R Implementation) - Distance Calculation,
 #         PCoA, k-means Clustering, Silhouette Analysis, Tables & Figures

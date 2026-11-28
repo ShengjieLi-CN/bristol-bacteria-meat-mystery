@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script: 02_predict_orfs_and_translate.py
+Script: 04_predict_orfs_translate.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 3 (Step 4) - Predict Plausible ORFs, Select Best Reading Frame & Translate
 Reference Courseware:
@@ -81,8 +81,8 @@ def resolve_clustalo_binary(root_dir: str) -> str:
     if sys_bin:
         return sys_bin
     raise FileNotFoundError(
-        "Clustal Omega (`clustalo`) not found in DAY3/bin/clustalo or PATH. "
-        "See DAY3/README.md for local installation instructions."
+        "Clustal Omega (`clustalo`) not found in $CLUSTALO_BIN, tools/clustalo or PATH. "
+        "See README.md for installation instructions."
     )
 
 

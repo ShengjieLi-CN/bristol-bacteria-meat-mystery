@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # ==============================================================================
-# Script: 03_verify_r_phylogenetics_compatibility.R
+# Script: 02_verify_phylo_compatibility.R
 # Course: BIOLM0052 Introduction to Bioinformatics (2026)
 # Task:   Day 4 Downstream Compatibility Check in R (Ensuring Day 4 FASTA,
 #         Reference Selection, and Outgroup Choice Work Seamlessly in Day 5)

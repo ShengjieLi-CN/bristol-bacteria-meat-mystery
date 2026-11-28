@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script: 02_verify_outgroup_and_downstream_msa.py
+Script: 07_verify_outgroup_msa.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 4 - Outgroup Quantitative Evaluation, Clustal Omega MSA Compatibility Check,
         Biopython BLOSUM62 / Neighbour-Joining Rooting Verification, and Week 8 Figures.
@@ -147,16 +147,13 @@ def resolve_clustalo() -> str:
     env_bin = os.environ.get("CLUSTALO_BIN")
     if env_bin and os.path.isfile(env_bin) and os.access(env_bin, os.X_OK):
         return env_bin
-    env_bin = os.environ.get("CLUSTALO_BIN")
-    if env_bin and os.path.isfile(env_bin) and os.access(env_bin, os.X_OK):
-        return env_bin
     local_bin = BASE_DIR / "tools" / "clustalo"
     if local_bin.is_file() and os.access(local_bin, os.X_OK):
         return str(local_bin)
     sys_bin = shutil.which("clustalo")
     if sys_bin:
         return sys_bin
-    raise FileNotFoundError("Clustal Omega executable not found in CLUSTALO_BIN, DAY4/bin/clustalo, or PATH")
+    raise FileNotFoundError("Clustal Omega executable not found in $CLUSTALO_BIN, tools/clustalo, or PATH")
 
 
 def run_clustalo_msa(clustalo_bin: str, in_fasta: Path, out_fasta: Path) -> str:

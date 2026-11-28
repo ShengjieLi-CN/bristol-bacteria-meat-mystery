@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Script: 01_select_representatives.py
+Script: 03_select_representatives.py
 Course: BIOLM0052 Introduction to Bioinformatics (2026)
 Task:   Day 3 (Step 3) - Select Representative Sequences per Inferred Sequence Group
 Reference Courseware:
