@@ -278,4 +278,4 @@ The declaration, the list of tasks AI assisted with, verification steps and the 
 
 ## 10. Method and manual-operation log
 
-Every decision, parameter and manual NCBI step is recorded in [`docs/decisions.txt`](docs/decisions.txt). Day-level working reports and verification records are in `docs/reports/`.
+Every decision, parameter and manual NCBI step is recorded in [`docs/decisions.txt`](docs/decisions.txt). Day-level working reports and manual-step logs are in `docs/reports/`; paths quoted inside those historical documents refer to the original `DAY1`–`DAY5` working folders, not to this repository layout.
