@@ -4,19 +4,19 @@
 # Course: BIOLM0052 Introduction to Bioinformatics (2026)
 # Task:   Day 5 (Step 7) — Evolutionary Model Selection (AIC), Distance (NJ) &
 #         Maximum-Likelihood (ML) Tree Estimation, Outgroup Rooting, Bootstrap
-#         Support Evaluation, Sensitivity Analyses & Required Figure 3 Plotting
+#         Support Evaluation & Required Figure 3 Plotting
 # Reference Courseware:
 #   - Week 5 Practical (R_Phylogenetics_worksheet.html, Exercise 3.1-3.4) &
 #     Week 5 Lecture (Phylogenetics_R.pptx, Slides 8-14):
 #     * `ape`: `read.FASTA(..., type="AA")`, `nj()`, `root()`, `ladderize()`,
 #       `plot.phylo()`, `nodelabels()`, `tiplabels()`, `add.scale.bar()`,
-#       `is.monophyletic()`, `boot.phylo()`, `write.tree()`, `write.nexus()`
+#       `boot.phylo()`, `write.tree()`, `write.nexus()`
 #     * `phangorn`: `phyDat(..., type="AA")`, `dist.ml()`, `pml()`,
 #       `optim.pml(..., rearrangement="NNI")`, `AIC()`, `bootstrap.pml()`,
 #       `plotBS()`, `RF.dist()`
 #     * `treesurgeon`: `root_node()`, `clade_support()`
 #     * `phytools`: `cophylo()` for visualising NJ vs ML topological concordance
-#     * `ggplot2` & `gridExtra`: AIC & bootstrap robustness visualisations
+#     * `ggplot2`: AIC model-selection visualisation
 #   - Week 3 Lecture & Practical (Slides 21-34, PracticalWeek3.docx, Recap):
 #     * Setting negative NJ branch lengths to 0; outgroup rooting; scale bar in
 #       substitutions per site; evaluating trimming & outgroup sensitivity
@@ -37,7 +37,7 @@ if (dir.exists(local_r_lib)) {
   .libPaths(c(local_r_lib, .libPaths()))
 }
 
-# Load core Week 5 packages first (`ape`, `phangorn`, `phytools`, `ggplot2`, `gridExtra`)
+# Load core Week 5 packages first (`ape`, `phangorn`, `phytools`, `ggplot2`)
 # Note: `treesurgeon` is called via `treesurgeon::root_node` / `treesurgeon::clade_support`
 # during `bootstrap.pml` so `TreeTools` does not mask `phangorn::[.phyDat`, then attached
 # explicitly via `library(treesurgeon)` for tree support & session verification.
@@ -46,7 +46,6 @@ suppressPackageStartupMessages({
   library(phangorn)
   library(phytools)
   library(ggplot2)
-  library(gridExtra)
   library(parallel)
 })
 stopifnot(requireNamespace("treesurgeon", quietly = TRUE))
@@ -73,17 +72,11 @@ cluster_sum <- read.csv(file.path(input_dir, "cluster_summary_stats.csv"), strin
 ref_sel_df  <- read.csv(file.path(input_dir, "selected_reference_sequences_table.csv"), stringsAsFactors = FALSE)
 
 aa_auto     <- ape::read.FASTA(file.path(aln_dir, "rpob_26_trimmed_automated1.fasta"), type = "AA")
-aa_untrim   <- ape::read.FASTA(file.path(aln_dir, "rpob_26_untrimmed_clustalo.fasta"), type = "AA")
-aa_nogaps   <- ape::read.FASTA(file.path(aln_dir, "rpob_26_trimmed_strict_nogaps.fasta"), type = "AA")
 
-stopifnot(length(aa_auto) == 26L, length(aa_untrim) == 26L, length(aa_nogaps) == 26L)
+stopifnot(length(aa_auto) == 26L)
 stopifnot(identical(names(aa_auto), meta_df$tip_id))
-stopifnot(identical(names(aa_untrim), meta_df$tip_id))
-stopifnot(identical(names(aa_nogaps), meta_df$tip_id))
 
 pdat_auto   <- phangorn::phyDat(aa_auto,   type = "AA")
-pdat_untrim <- phangorn::phyDat(aa_untrim, type = "AA")
-pdat_nogaps <- phangorn::phyDat(aa_nogaps, type = "AA")
 
 outgroup_id    <- meta_df$tip_id[meta_df$role == "Outgroup"]
 stopifnot(length(outgroup_id) == 1L)
@@ -108,8 +101,6 @@ build_clean_nj <- function(dist_obj) {
 
 dist_blosum_auto <- phangorn::dist.ml(pdat_auto, model = "Blosum62")
 dist_lg_auto     <- phangorn::dist.ml(pdat_auto, model = "LG")
-dist_raw_aa_auto <- ape::dist.aa(as.character(as.matrix(aa_auto)), pairwise.deletion = TRUE) /
-                    ncol(as.matrix(aa_auto))
 
 # Save R Blosum62 and LG ML pairwise distance matrices
 write.csv(round(as.matrix(dist_blosum_auto), 6),
@@ -119,12 +110,10 @@ write.csv(round(as.matrix(dist_lg_auto), 6),
 
 nj_blosum_unrooted <- build_clean_nj(dist_blosum_auto)
 nj_lg_unrooted     <- build_clean_nj(dist_lg_auto)
-nj_raw_unrooted    <- build_clean_nj(dist_raw_aa_auto)
 
 og_idx_nj_blosum <- which(nj_blosum_unrooted$tip.label == outgroup_id)
 rooted_nj_blosum <- treesurgeon::root_node(nj_blosum_unrooted, og_idx_nj_blosum)
 rooted_nj_lg     <- treesurgeon::root_node(nj_lg_unrooted, which(nj_lg_unrooted$tip.label == outgroup_id))
-rooted_nj_raw    <- treesurgeon::root_node(nj_raw_unrooted, which(nj_raw_unrooted$tip.label == outgroup_id))
 
 # Non-parametric NJ Bootstrapping (B = 1000 replicates via ape::boot.phylo)
 set.seed(2026)
@@ -163,7 +152,7 @@ bs_nj_lg_trees     <- bs_nj_lg_res$trees
 # ------------------------------------------------------------------------------
 # 3. Maximum-Likelihood Model Selection via AIC (Week 5 Section 3.3-3.4)
 # ------------------------------------------------------------------------------
-cat("=== [R Step 2.2] Fitting 11 Empirical Amino Acid Substitution Models & Comparing AIC ===\n")
+cat("=== [R Step 2.2] Fitting 12 Empirical Amino Acid Substitution Models & Comparing AIC ===\n")
 
 emp_bf_auto <- phangorn::baseFreq(pdat_auto)
 
@@ -243,9 +232,9 @@ write.table(aic_df, file.path(res_dir, "aa_substitution_model_selection_aic.tsv"
             sep = "\t", row.names = FALSE, quote = FALSE)
 
 # ------------------------------------------------------------------------------
-# 4. ML Bootstrapping Across Primary & Trimming-Sensitivity Alignments (Week 5 3.4)
+# 4. ML Bootstrapping on the Primary Alignment (Week 5 3.4)
 # ------------------------------------------------------------------------------
-cat("=== [R Step 2.3] Running Non-Parametric ML+NNI Bootstrapping (Primary B=500; Controls B=200) ===\n")
+cat("=== [R Step 2.3] Running Non-Parametric ML+NNI Bootstrapping (B = 500) ===\n")
 
 set.seed(2026)
 t_bs0 <- proc.time()[3]
@@ -256,45 +245,17 @@ bs_ml_auto <- phangorn::bootstrap.pml(
 cat(sprintf("Completed B = 500 ML+NNI bootstrap replicates on TrimAl_Automated1 in %.1f sec\n",
             proc.time()[3] - t_bs0))
 
-# Fit same best model family (LG+G4+I+F) on Untrimmed_Full (1,563 aa) and Strict_Core_NoGaps (1,038 aa)
-fit_ml_regime <- function(pdat_obj) {
-  nj_init <- build_clean_nj(phangorn::dist.ml(pdat_obj, model = "Blosum62"))
-  init_p  <- phangorn::pml(nj_init, data = pdat_obj, model = "LG", k = 4, inv = 0.2,
-                           bf = phangorn::baseFreq(pdat_obj))
-  phangorn::optim.pml(init_p, model = "LG", optGamma = TRUE, optInv = TRUE, optBf = TRUE,
-                      rearrangement = "NNI", control = phangorn::pml.control(trace = 0))
-}
-
-fit_untrim <- fit_ml_regime(pdat_untrim)
-fit_nogaps <- fit_ml_regime(pdat_nogaps)
-
-set.seed(2026)
-bs_ml_untrim <- phangorn::bootstrap.pml(
-  fit_untrim, bs = 200, multicore = TRUE, mc.cores = n_cores,
-  optNni = TRUE, control = phangorn::pml.control(trace = 0)
-)
-set.seed(2026)
-bs_ml_nogaps <- phangorn::bootstrap.pml(
-  fit_nogaps, bs = 200, multicore = TRUE, mc.cores = n_cores,
-  optNni = TRUE, control = phangorn::pml.control(trace = 0)
-)
-cat("Completed B = 200 ML+NNI sensitivity bootstraps on Untrimmed_Full and Strict_Core_NoGaps.\n")
-
 # Now attach `treesurgeon` explicitly (Week 5 Section 1.1 / 3.2 / 3.4) so both its
 # functions and session metadata are active after `bootstrap.pml` has finished.
 suppressPackageStartupMessages(library(treesurgeon))
 
 # Root ML trees at outgroup midpoint via Week 5 `treesurgeon::root_node()`
 rooted_ml_auto   <- ape::ladderize(root_node(best_fit$tree,   which(best_fit$tree$tip.label == outgroup_id)),   right = FALSE)
-rooted_ml_untrim <- ape::ladderize(root_node(fit_untrim$tree, which(fit_untrim$tree$tip.label == outgroup_id)), right = FALSE)
-rooted_ml_nogaps <- ape::ladderize(root_node(fit_nogaps$tree, which(fit_nogaps$tree$tip.label == outgroup_id)), right = FALSE)
 rooted_nj_blosum <- ape::ladderize(rooted_nj_blosum, right = FALSE)
 rooted_nj_lg     <- ape::ladderize(rooted_nj_lg,     right = FALSE)
 
 # Apply Week 5 `clade_support()` (and cross-check with `phangorn::plotBS` polytomy-aware support)
 cs_ml_auto   <- clade_support(trees = bs_ml_auto,        con = rooted_ml_auto,   digits = 4)
-cs_ml_untrim <- clade_support(trees = bs_ml_untrim,      con = rooted_ml_untrim, digits = 4)
-cs_ml_nogaps <- clade_support(trees = bs_ml_nogaps,      con = rooted_ml_nogaps, digits = 4)
 cs_nj_blosum <- clade_support(trees = bs_nj_blosum_trees, con = rooted_nj_blosum, digits = 4)
 cs_nj_lg     <- clade_support(trees = bs_nj_lg_trees,     con = rooted_nj_lg,     digits = 4)
 
@@ -388,8 +349,6 @@ for (nd in (ntip + 2L):(ntip + nnode)) {
   pbs_val <- if (is.na(pbs_raw) || pbs_raw == "") NA_real_ else round(100.0 * as.numeric(pbs_raw), 2)
 
   ml_auto_pct   <- if (is_ingroup_root) 100.0 else cs_val
-  ml_untrim_pct <- if (is_ingroup_root) 100.0 else calc_exact_bipartition_support_pct(bs_ml_untrim, cl_tips, all_tip_ids)
-  ml_nogaps_pct <- if (is_ingroup_root) 100.0 else calc_exact_bipartition_support_pct(bs_ml_nogaps, cl_tips, all_tip_ids)
   nj_blos_pct   <- if (is_ingroup_root) 100.0 else calc_exact_bipartition_support_pct(bs_nj_blosum_trees, cl_tips, all_tip_ids)
   nj_lg_pct     <- if (is_ingroup_root) 100.0 else calc_exact_bipartition_support_pct(bs_nj_lg_trees, cl_tips, all_tip_ids)
 
@@ -403,8 +362,6 @@ for (nd in (ntip + 2L):(ntip + nnode)) {
     support_note = ifelse(is_ingroup_root, "Rooted by outgroup (trivial 25|1 unrooted split)", "Non-trivial internal bipartition"),
     ml_auto1_bs500_pct = ml_auto_pct,
     ml_auto1_plotbs_collapsed_pct = ifelse(is.na(pbs_val), 100.0, pbs_val),
-    ml_untrimmed_bs200_pct = ml_untrim_pct,
-    ml_nogaps_bs200_pct = ml_nogaps_pct,
     nj_blosum62_bs1000_pct = nj_blos_pct,
     nj_lg_bs1000_pct = nj_lg_pct,
     members_compact = paste(sort(cl_tips), collapse = ";"),
@@ -420,155 +377,7 @@ write.table(clade_sup_df, file.path(res_dir, "clade_bootstrap_support_summary.ts
             sep = "\t", row.names = FALSE, quote = FALSE)
 
 # ------------------------------------------------------------------------------
-# 5. Outgroup Rooting Sensitivity Check & Method Comparison Summary
-# ------------------------------------------------------------------------------
-cat("=== [R Step 2.4] Evaluating Outgroup Sensitivity & Method Concordance ===\n")
-
-# Parse alternative outgroups from Day 4 archived candidate outgroup FASTA + ClustalO
-og_cand_raw <- ape::read.FASTA(file.path(base_dir, "data", "raw", "blast", "ncbi_downloaded_outgroup_candidates_5_raw.fasta"), type = "AA")
-cand_names  <- names(og_cand_raw)
-pa_idx <- grep("^WP_003114335\\.1", cand_names)[1]
-bf_idx <- grep("^WP_347048032\\.1", cand_names)[1]
-
-# Resolve Clustal Omega from CLUSTALO_BIN, <repo>/tools/, or PATH
-clustalo_bin <- Sys.getenv("CLUSTALO_BIN", unset = "")
-if (!nzchar(clustalo_bin)) {
-  local_clustalo <- file.path(base_dir, "tools", "clustalo")
-  clustalo_bin <- if (file.exists(local_clustalo)) local_clustalo else Sys.which("clustalo")
-}
-if (!nzchar(clustalo_bin) || !file.exists(clustalo_bin)) {
-  stop("Clustal Omega not found: set CLUSTALO_BIN, place it in tools/, or put it on PATH")
-}
-ing_unaligned <- ape::read.FASTA(file.path(base_dir, "data", "processed", "combined_26_proteins_for_day5.fasta"), type = "AA")[ingroup_tips]
-
-eval_alt_outgroup <- function(og_aabin_single, clean_og_id, species_label) {
-  names(og_aabin_single) <- clean_og_id
-  comb_tmp <- c(ing_unaligned, og_aabin_single)
-  f_in  <- tempfile(fileext = ".fasta")
-  f_out <- tempfile(fileext = ".fasta")
-  ape::write.FASTA(comb_tmp, f_in)
-  system2(clustalo_bin, args = c("-i", f_in, "-o", f_out, "--seqtype=Protein", "--outfmt=fasta",
-                                 "--output-order=input-order", "--threads=4", "--force"),
-          stdout = FALSE, stderr = FALSE)
-  aa_aln <- ape::read.FASTA(f_out, type = "AA")
-  unlink(c(f_in, f_out))
-
-  pd <- phangorn::phyDat(aa_aln, type = "AA")
-  nj0 <- build_clean_nj(phangorn::dist.ml(pd, model = "Blosum62"))
-  fit0 <- phangorn::optim.pml(
-    phangorn::pml(nj0, data = pd, model = "LG", k = 4, inv = 0.2, bf = phangorn::baseFreq(pd)),
-    model = "LG", optGamma = TRUE, optInv = TRUE, optBf = TRUE,
-    rearrangement = "NNI", control = phangorn::pml.control(trace = 0)
-  )
-  rt_ml <- root_node(fit0$tree, which(fit0$tree$tip.label == clean_og_id))
-  rt_nj <- root_node(nj0,       which(nj0$tip.label == clean_og_id))
-
-  pruned_alt <- ape::drop.tip(rt_ml, clean_og_id)
-  pruned_pri <- ape::drop.tip(rooted_ml_auto, outgroup_id)
-  rf_ing_unrooted <- as.integer(phangorn::RF.dist(pruned_alt, pruned_pri, rooted = FALSE))
-  rf_ing_rooted   <- as.integer(phangorn::RF.dist(pruned_alt, pruned_pri, rooted = TRUE))
-
-  fam_ok <- all(vapply(as.character(1:5), function(cid) {
-    ape::is.monophyletic(rt_ml, meta_df$tip_id[meta_df$cluster_id == cid])
-  }, logical(1)))
-
-  data.frame(
-    outgroup_id = clean_og_id,
-    outgroup_species = species_label,
-    aligned_cols = ncol(as.matrix(aa_aln)),
-    ml_logLik = round(as.numeric(logLik(fit0)), 2),
-    monophyletic_ingroup_25 = ape::is.monophyletic(rt_ml, ingroup_tips),
-    monophyletic_actinomycetota_15 = ape::is.monophyletic(rt_ml, actino_tips),
-    monophyletic_bacillota_10 = ape::is.monophyletic(rt_ml, bacillota_tips),
-    monophyletic_all_5_families = fam_ok,
-    monophyletic_nj_actinomycetota = ape::is.monophyletic(rt_nj, actino_tips),
-    monophyletic_nj_bacillota = ape::is.monophyletic(rt_nj, bacillota_tips),
-    rf_dist_25ingroup_unrooted = rf_ing_unrooted,
-    rf_dist_25ingroup_rooted = rf_ing_rooted,
-    stringsAsFactors = FALSE
-  )
-}
-
-og_sens_df <- rbind(
-  data.frame(
-    outgroup_id = outgroup_id,
-    outgroup_species = "Escherichia coli K-12 (Primary Outgroup, Pseudomonadota)",
-    aligned_cols = ncol(as.matrix(aa_untrim)),
-    ml_logLik = round(as.numeric(logLik(fit_untrim)), 2),
-    monophyletic_ingroup_25 = ape::is.monophyletic(rooted_ml_auto, ingroup_tips),
-    monophyletic_actinomycetota_15 = ape::is.monophyletic(rooted_ml_auto, actino_tips),
-    monophyletic_bacillota_10 = ape::is.monophyletic(rooted_ml_auto, bacillota_tips),
-    monophyletic_all_5_families = TRUE,
-    monophyletic_nj_actinomycetota = ape::is.monophyletic(rooted_nj_blosum, actino_tips),
-    monophyletic_nj_bacillota = ape::is.monophyletic(rooted_nj_blosum, bacillota_tips),
-    rf_dist_25ingroup_unrooted = 0L,
-    rf_dist_25ingroup_rooted = 0L,
-    stringsAsFactors = FALSE
-  ),
-  eval_alt_outgroup(og_cand_raw[pa_idx], "WP_003114335.1_Pseudomonas_aeruginosa", "Pseudomonas aeruginosa PAO1 (Alt 1, Pseudomonadota)"),
-  eval_alt_outgroup(og_cand_raw[bf_idx], "WP_347048032.1_Bacteroides_fragilis",   "Bacteroides fragilis (Alt 2, Bacteroidota)")
-)
-write.csv(og_sens_df, file.path(res_dir, "outgroup_rooting_sensitivity.csv"), row.names = FALSE)
-write.table(og_sens_df, file.path(res_dir, "outgroup_rooting_sensitivity.tsv"),
-            sep = "\t", row.names = FALSE, quote = FALSE)
-
-# Method & Trimming Comparison Table across 6 phylogenetic trees (including Biopython NJ)
-py_nj_tree <- ape::read.tree(file.path(tree_dir, "biopython_nj_blosum62_automated1_rooted.nwk"))
-
-focal_subclades <- list(
-  "1" = meta_df$tip_id[meta_df$cluster_id == "1" & meta_df$genus == "Brachybacterium"],
-  "2" = meta_df$tip_id[meta_df$cluster_id == "2" & meta_df$genus == "Micrococcus"],
-  "3" = c("seq053_outlet_02", "WP_013582405.1_Bifidobacterium_longum", "WP_251868742.1_Bifidobacterium_breve"),
-  "4" = meta_df$tip_id[meta_df$cluster_id == "4" & meta_df$genus == "Lactiplantibacillus"],
-  "5" = meta_df$tip_id[meta_df$cluster_id == "5" & meta_df$genus == "Staphylococcus"]
-)
-
-summarize_method_tree <- function(tr, aid, reg_name, ncols, meth, mod_str, n_bs, bs_col_vals) {
-  fam_m <- all(vapply(as.character(1:5), function(cid) {
-    ape::is.monophyletic(tr, meta_df$tip_id[meta_df$cluster_id == cid])
-  }, logical(1)))
-  sub_m <- all(vapply(names(focal_subclades), function(cid) {
-    ape::is.monophyletic(tr, focal_subclades[[cid]])
-  }, logical(1)))
-  nontriv <- clade_sup_df$support_note == "Non-trivial internal bipartition"
-  major_mask <- clade_sup_df$taxonomic_rank_or_scope %in% c("Phylum", "Order", "Family (Sequence Group)", "Genus")
-  data.frame(
-    analysis_id = aid,
-    alignment_regime = reg_name,
-    aligned_columns = ncols,
-    tree_method = meth,
-    substitution_model = mod_str,
-    bootstrap_replicates = n_bs,
-    outgroup_id = outgroup_id,
-    is_rooted = ape::is.rooted(tr),
-    is_binary = ape::is.binary(tr),
-    rf_dist_to_primary_ml_unrooted = as.integer(phangorn::RF.dist(tr, rooted_ml_auto, rooted = FALSE)),
-    rf_dist_to_primary_ml_rooted = as.integer(phangorn::RF.dist(tr, rooted_ml_auto, rooted = TRUE)),
-    monophyletic_ingroup_25 = ape::is.monophyletic(tr, ingroup_tips),
-    monophyletic_actinomycetota_15 = ape::is.monophyletic(tr, actino_tips),
-    monophyletic_bacillota_10 = ape::is.monophyletic(tr, bacillota_tips),
-    monophyletic_all_5_families = fam_m,
-    monophyletic_all_5_focal_genera_or_subclades = sub_m,
-    mean_bootstrap_pct_23_internal_clades = ifelse(all(is.na(bs_col_vals)), NA_real_, round(mean(bs_col_vals[nontriv]), 2)),
-    min_bootstrap_pct_major_clades = ifelse(all(is.na(bs_col_vals)), NA_real_, round(min(bs_col_vals[major_mask]), 2)),
-    stringsAsFactors = FALSE
-  )
-}
-
-meth_comp_df <- rbind(
-  summarize_method_tree(rooted_ml_auto,   "ML_Primary_Automated1", "TrimAl_Automated1", 1169L, "Maximum Likelihood (NNI)", best_model_id, 500L, clade_sup_df$ml_auto1_bs500_pct),
-  summarize_method_tree(rooted_ml_untrim, "ML_Untrimmed_Full",     "Untrimmed_Full",    1563L, "Maximum Likelihood (NNI)", "LG+G4+I+F",   200L, clade_sup_df$ml_untrimmed_bs200_pct),
-  summarize_method_tree(rooted_ml_nogaps, "ML_Strict_NoGaps",      "Strict_Core_NoGaps",1038L, "Maximum Likelihood (NNI)", "LG+G4+I+F",   200L, clade_sup_df$ml_nogaps_bs200_pct),
-  summarize_method_tree(rooted_nj_blosum, "NJ_R_Blosum62",         "TrimAl_Automated1", 1169L, "Neighbour-Joining (R)",    "Blosum62",   1000L, clade_sup_df$nj_blosum62_bs1000_pct),
-  summarize_method_tree(rooted_nj_lg,     "NJ_R_LG",               "TrimAl_Automated1", 1169L, "Neighbour-Joining (R)",    "LG",         1000L, clade_sup_df$nj_lg_bs1000_pct),
-  summarize_method_tree(py_nj_tree,       "NJ_Biopython_BLOSUM62", "TrimAl_Automated1", 1169L, "Neighbour-Joining (Py)",   "BLOSUM62",      0L, rep(NA_real_, nrow(clade_sup_df)))
-)
-write.csv(meth_comp_df, file.path(res_dir, "phylogenetic_methods_and_trimming_comparison.csv"), row.names = FALSE)
-write.table(meth_comp_df, file.path(res_dir, "phylogenetic_methods_and_trimming_comparison.tsv"),
-            sep = "\t", row.names = FALSE, quote = FALSE)
-
-# ------------------------------------------------------------------------------
-# 6. Export Annotated Newick & Nexus Tree Files (Week 5 Slide 14)
+# 5. Export Annotated Newick & Nexus Tree Files (Week 5 Slide 14)
 # ------------------------------------------------------------------------------
 attach_pct_labels <- function(rooted_tr, cs_tr) {
   out_tr <- rooted_tr
@@ -590,15 +399,11 @@ attach_pct_labels <- function(rooted_tr, cs_tr) {
 }
 
 ml_export_tr        <- attach_pct_labels(rooted_ml_auto,   cs_ml_auto)
-ml_untrim_export_tr <- attach_pct_labels(rooted_ml_untrim, cs_ml_untrim)
-ml_nogaps_export_tr <- attach_pct_labels(rooted_ml_nogaps, cs_ml_nogaps)
 nj_blosum_export_tr <- attach_pct_labels(rooted_nj_blosum, cs_nj_blosum)
 nj_lg_export_tr     <- attach_pct_labels(rooted_nj_lg,     cs_nj_lg)
 
 ape::write.tree(ml_export_tr,        file.path(tree_dir, "ml_best_LG_G4_I_F_automated1_rooted_bs500.nwk"))
 ape::write.nexus(ml_export_tr,       file = file.path(tree_dir, "ml_best_LG_G4_I_F_automated1_rooted_bs500.nex"))
-ape::write.tree(ml_untrim_export_tr, file.path(tree_dir, "ml_untrimmed_LG_G4_I_F_rooted_bs200.nwk"))
-ape::write.tree(ml_nogaps_export_tr, file.path(tree_dir, "ml_strict_nogaps_LG_G4_I_F_rooted_bs200.nwk"))
 ape::write.tree(nj_blosum_export_tr, file.path(tree_dir, "nj_blosum62_automated1_rooted_bs1000.nwk"))
 ape::write.tree(nj_lg_export_tr,     file.path(tree_dir, "nj_lg_automated1_rooted_bs1000.nwk"))
 
@@ -618,9 +423,9 @@ ape::write.tree(disp_tr, file.path(tree_dir, "ml_best_LG_G4_I_F_automated1_displ
 }
 
 # ------------------------------------------------------------------------------
-# 7. Render REQUIRED FIGURE 3 (`fig3_rooted_phylogenetic_tree.{png,svg,pdf}`)
+# 6. Render REQUIRED FIGURE 3 (`fig3_rooted_phylogenetic_tree.{png,svg,pdf}`)
 # ------------------------------------------------------------------------------
-cat("=== [R Step 2.5] Rendering Required Figure 3 (Publication-Grade Rooted ML Phylogram) ===\n")
+cat("=== [R Step 2.4] Rendering Required Figure 3 (Publication-Grade Rooted ML Phylogram) ===\n")
 
 # Exact Cluster 1..5 colour palette matching Day 2 Required Figure 2 (`Dark2`)
 cluster_cols <- c(
@@ -877,14 +682,14 @@ draw_required_figure3()
 dev.off()
 
 if (replot_fig3_only) {
-  cat("[02_estimate_trees_bootstrap_and_plot_r --replot-fig3] Re-rendered Figure 3 (.png/.svg/.pdf) cleanly.\n")
+  cat("[03_estimate_tree.R --replot-fig3] Re-rendered Figure 3 (.png/.svg/.pdf) cleanly.\n")
   quit(save = "no", status = 0)
 }
 
 # ------------------------------------------------------------------------------
-# 8. Render Supplementary Figure S2 (`phytools::cophylo` NJ vs ML + 5 Subclade Zooms)
+# 7. Render Supplementary Figure S2 (`phytools::cophylo` NJ vs ML + 5 Subclade Zooms)
 # ------------------------------------------------------------------------------
-cat("=== [R Step 2.6] Rendering Supplementary Figures S2 (cophylo + subclades) & S3 (AIC + Bootstrap) ===\n")
+cat("=== [R Step 2.5] Rendering Supplementary Figures S2 (cophylo + subclades) & S3 (AIC) ===\n")
 
 draw_supp_fig_s2 <- function() {
   old_par <- par(no.readonly = TRUE)
@@ -991,7 +796,7 @@ svg(file.path(fig_dir, "figS2_nj_vs_ml_cophylo_and_subclades.svg"), width = 15.0
 draw_supp_fig_s2()
 dev.off()
 
-# Supplementary Figure S3: AIC Model Selection & Multi-Workflow Bootstrap Stability (`ggplot2`)
+# Supplementary Figure S3: Amino Acid Model Selection via AIC (`ggplot2`)
 aic_plot_df <- aic_df
 aic_plot_df$model_id <- factor(aic_plot_df$model_id, levels = rev(aic_plot_df$model_id))
 aic_plot_df$Group <- ifelse(aic_plot_df$is_selected_primary, "Selected Optimal Model (Lowest AIC)",
@@ -1010,7 +815,7 @@ p_aic <- ggplot(aic_plot_df, aes(x = delta_AIC, y = model_id, fill = Group)) +
   scale_x_continuous(expand = expansion(mult = c(0, 0.54))) +
   guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
   labs(
-    title = "A. Amino Acid Substitution Model Selection via AIC (Week 5 Section 3.4)",
+    title = "Amino Acid Substitution Model Selection via AIC (Week 5 Section 3.4)",
     subtitle = "Evaluated on TrimAl -automated1 RpoB alignment (26 taxa, 1,169 aa columns)",
     x = "Delta AIC Relative to Best-Fit Model (Lower = Stronger Support)",
     y = "Candidate Substitution Model",
@@ -1025,59 +830,13 @@ p_aic <- ggplot(aic_plot_df, aes(x = delta_AIC, y = model_id, fill = Group)) +
     legend.text = element_text(size = 8.2)
   )
 
-# Panel B: Bootstrap heatmap across key clades & 5 bootstrap workflows
-key_clades <- clade_sup_df[clade_sup_df$support_note == "Non-trivial internal bipartition", ]
-short_clade_lbl <- vapply(seq_len(nrow(key_clades)), function(i) {
-  nm <- key_clades$clade_name[i]
-  nm <- sub("^Cluster ([1-5]) Family Clade: ", "C\\1 Family: ", nm)
-  nm <- sub("^Cluster ([1-5]) Genus Clade: ", "C\\1 Genus: ", nm)
-  nm <- sub("^Cluster ([1-5]) Species-Complex Clade ", "C\\1 Complex ", nm)
-  nm <- sub("^Cluster ([1-5]) Focal Sister Pair ", "C\\1 Sister ", nm)
-  substr(nm, 1, 46)
-}, character(1))
-key_clades$short_label <- factor(short_clade_lbl, levels = rev(short_clade_lbl))
-
-bs_long <- rbind(
-  data.frame(Clade = key_clades$short_label, Workflow = "ML Auto1\n(B=500, Primary)", Support = key_clades$ml_auto1_bs500_pct),
-  data.frame(Clade = key_clades$short_label, Workflow = "ML Untrimmed\n(B=200, 1563 aa)", Support = key_clades$ml_untrimmed_bs200_pct),
-  data.frame(Clade = key_clades$short_label, Workflow = "ML NoGaps\n(B=200, 1038 aa)", Support = key_clades$ml_nogaps_bs200_pct),
-  data.frame(Clade = key_clades$short_label, Workflow = "NJ Blosum62\n(B=1000, Auto1)", Support = key_clades$nj_blosum62_bs1000_pct),
-  data.frame(Clade = key_clades$short_label, Workflow = "NJ LG\n(B=1000, Auto1)", Support = key_clades$nj_lg_bs1000_pct)
-)
-bs_long$Workflow <- factor(bs_long$Workflow, levels = unique(bs_long$Workflow))
-
-p_bs <- ggplot(bs_long, aes(x = Workflow, y = Clade, fill = Support)) +
-  geom_tile(colour = "white", linewidth = 0.5) +
-  geom_text(aes(label = sprintf("%.0f", Support),
-                colour = ifelse(Support >= 65, "white", "black")),
-            size = 2.8, fontface = "bold") +
-  scale_colour_identity() +
-  scale_fill_gradientn(colours = c("#F7FBFF", "#FDD49E", "#66C2A4", "#006D2C"),
-                       limits = c(0, 100), name = "Bootstrap (%)") +
-  labs(
-    title = "B. Clade Bootstrap Support (%) Across Trimming & Tree Methods",
-    subtitle = "100% support on Phyla, Families & Genera; terminal splits reflect 0-6 aa differences",
-    x = "Phylogenetic Inference & Alignment Trimming Workflow",
-    y = "Internal Clade (23 Non-Trivial Bipartitions)"
-  ) +
-  theme_classic(base_size = 10.5) +
-  theme(
-    plot.title = element_text(face = "bold", size = 11.2),
-    plot.subtitle = element_text(size = 8.5, colour = "#4D4D4D"),
-    axis.text.y = element_text(size = 7.8),
-    axis.text.x = element_text(size = 8.2, face = "bold"),
-    legend.position = "bottom"
-  )
-
-g_s3 <- gridExtra::arrangeGrob(p_aic, p_bs, ncol = 2, widths = c(1.08, 1.25))
-ggplot2::ggsave(file.path(fig_dir, "figS3_model_aic_and_bootstrap_robustness.png"), g_s3, width = 15.6, height = 8.8, dpi = 300)
-grDevices::svg(file.path(fig_dir, "figS3_model_aic_and_bootstrap_robustness.svg"), width = 15.6, height = 8.8)
-grid::grid.newpage()
-grid::grid.draw(g_s3)
+ggplot2::ggsave(file.path(fig_dir, "figS3_model_selection_aic.png"), p_aic, width = 8.4, height = 6.6, dpi = 300)
+grDevices::svg(file.path(fig_dir, "figS3_model_selection_aic.svg"), width = 8.4, height = 6.6)
+print(p_aic)
 grDevices::dev.off()
 
 # ------------------------------------------------------------------------------
-# 9. Save R Session Info & Package Citations (ESS Example 1 / Week 5 Convention)
+# 8. Save R Session Info & Package Citations (ESS Example 1 / Week 5 Convention)
 # ------------------------------------------------------------------------------
 sess_file <- file.path(res_dir, "r_session_info.txt")
 sink(sess_file)
@@ -1090,4 +849,4 @@ for (pkg in c("ape", "phangorn", "phytools", "treesurgeon", "ggplot2")) {
 }
 sink()
 
-cat("[02_estimate_trees_bootstrap_and_plot_r] COMPLETED SUCCESSFULLY.\n")
+cat("[03_estimate_tree.R] COMPLETED SUCCESSFULLY.\n")

@@ -1,7 +1,0 @@
-"analysis_id","alignment_regime","aligned_columns","tree_method","substitution_model","bootstrap_replicates","outgroup_id","is_rooted","is_binary","rf_dist_to_primary_ml_unrooted","rf_dist_to_primary_ml_rooted","monophyletic_ingroup_25","monophyletic_actinomycetota_15","monophyletic_bacillota_10","monophyletic_all_5_families","monophyletic_all_5_focal_genera_or_subclades","mean_bootstrap_pct_23_internal_clades","min_bootstrap_pct_major_clades"
-"ML_Primary_Automated1","TrimAl_Automated1",1169,"Maximum Likelihood (NNI)","LG+G4+I+F",500,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,0,0,TRUE,TRUE,TRUE,TRUE,TRUE,96.39,88.4
-"ML_Untrimmed_Full","Untrimmed_Full",1563,"Maximum Likelihood (NNI)","LG+G4+I+F",200,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,0,0,TRUE,TRUE,TRUE,TRUE,TRUE,97.02,89.5
-"ML_Strict_NoGaps","Strict_Core_NoGaps",1038,"Maximum Likelihood (NNI)","LG+G4+I+F",200,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,2,2,TRUE,TRUE,TRUE,TRUE,TRUE,94.39,88
-"NJ_R_Blosum62","TrimAl_Automated1",1169,"Neighbour-Joining (R)","Blosum62",1000,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,2,2,TRUE,TRUE,TRUE,TRUE,TRUE,94.5,99.2
-"NJ_R_LG","TrimAl_Automated1",1169,"Neighbour-Joining (R)","LG",1000,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,2,2,TRUE,TRUE,TRUE,TRUE,TRUE,94.93,97.5
-"NJ_Biopython_BLOSUM62","TrimAl_Automated1",1169,"Neighbour-Joining (Py)","BLOSUM62",0,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,0,0,TRUE,TRUE,TRUE,TRUE,TRUE,NA,NA

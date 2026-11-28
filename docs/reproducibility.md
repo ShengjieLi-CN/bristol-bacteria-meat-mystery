@@ -59,9 +59,8 @@ Key numbers reproduced exactly:
 
 1. **Unpinned Biopython (fatal).** `04_predict_orfs_translate.py` used `ProteinAnalysis.get_amino_acids_percent()`, removed in Biopython 1.88. The repository now pins `biopython==1.83` in `requirements.txt`, and the script supports both the old method and the new `amino_acids_percent` property.
 2. **No PATH fallback in `08_protein_msa_trimming.py` (fatal).** The script only accepted `CLUSTALO_BIN`/`TRIMAL_BIN` or `tools/`. It now resolves tools from the environment variable, then `tools/`, then `PATH`, consistent with the README.
-3. **No PATH fallback in `03_estimate_tree.R` (fatal).** The outgroup-sensitivity step calls Clustal Omega directly. The script now also resolves `clustalo` from `PATH`.
-4. **Incorrect `treesurgeon` install instruction.** The README now states that `treesurgeon` is GitHub-only, gives `remotes::install_github("evo-palaeo/treesurgeon")`, and notes the `libuv1-dev` requirement. `install_r_deps.R` automates the CRAN part and the GitHub install.
-5. **Non-regenerated artifacts.** The four historical day-level QC reports were moved from `results/` to `docs/reports/historical_qc/`, and the duplicate DNA guide tree was removed. Every remaining file under `results/` is produced by `scripts/run_all.sh`.
+3. **Incorrect `treesurgeon` install instruction.** The README now states that `treesurgeon` is GitHub-only, gives `remotes::install_github("evo-palaeo/treesurgeon")`, and notes the `libuv1-dev` requirement. `install_r_deps.R` automates the CRAN part and the GitHub install.
+4. **Non-regenerated artifacts.** The four historical day-level QC reports were moved from `results/` to `docs/reports/historical_qc/`, and the duplicate DNA guide tree was removed. Every remaining file under `results/` is produced by `scripts/run_all.sh`.
 
 ## 5. Reproducing this check
 

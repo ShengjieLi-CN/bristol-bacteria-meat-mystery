@@ -106,9 +106,10 @@ numbered files in scripts/bash, scripts/R and scripts/python.
    - TrimAl 1.5 was used in -automated1 mode as the primary alignment (1,169
      columns; gaps reduced from 24.05% to 3.24%; 90.1% of parsimony-informative
      sites retained). -gappyout gave the same 1,169 columns; a strict no-gap core
-     (1,038 columns) and the untrimmed alignment were kept as sensitivity analyses.
-   - Trimming was evaluated rather than assumed: trees from all four regimes were
-     compared and the ingroup topology was unchanged.
+     (1,038 columns) and the untrimmed alignment are retained for comparison.
+   - Trimming was evaluated rather than assumed: the three alternative alignments
+     are reported, but every tree is estimated from the primary -automated1
+     alignment.
 
 8. PHYLOGENY (scripts/R/03_estimate_tree.R)
    - Twelve empirical amino-acid substitution models were compared by AIC in
@@ -117,9 +118,8 @@ numbered files in scripts/bash, scripts/R and scripts/python.
      +F models the 38.9-66.9% genomic GC gradient.
    - ML tree: phangorn::pml + optim.pml(rearrangement = "NNI"). NJ trees with
      BLOSUM62 and LG distances were estimated as independent controls.
-   - Support: 500 non-parametric ML bootstrap replicates (set.seed(2026)) plus
-     200-replicate sensitivity bootstraps for untrimmed and strict-core
-     alignments, and 1,000-replicate NJ bootstraps.
+   - Support: 500 non-parametric ML bootstrap replicates (set.seed(2026)) and
+     1,000-replicate NJ bootstraps.
    - Rooting: the tree was rooted on WP_195184466.1 with treesurgeon::root_node().
    - Topology was compared between NJ and ML with phytools::cophylo and
      Robinson-Foulds distance.

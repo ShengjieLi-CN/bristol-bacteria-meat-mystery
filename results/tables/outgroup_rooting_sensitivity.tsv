@@ -1,4 +1,0 @@
-outgroup_id	outgroup_species	aligned_cols	ml_logLik	monophyletic_ingroup_25	monophyletic_actinomycetota_15	monophyletic_bacillota_10	monophyletic_all_5_families	monophyletic_nj_actinomycetota	monophyletic_nj_bacillota	rf_dist_25ingroup_unrooted	rf_dist_25ingroup_rooted
-WP_195184466.1_Escherichia_coli	Escherichia coli K-12 (Primary Outgroup, Pseudomonadota)	1563	-16603.52	TRUE	TRUE	TRUE	TRUE	TRUE	TRUE	0	0
-WP_003114335.1_Pseudomonas_aeruginosa	Pseudomonas aeruginosa PAO1 (Alt 1, Pseudomonadota)	1574	-16658.94	TRUE	TRUE	TRUE	TRUE	TRUE	TRUE	0	0
-WP_347048032.1_Bacteroides_fragilis	Bacteroides fragilis (Alt 2, Bacteroidota)	1515	-16639.79	TRUE	TRUE	TRUE	TRUE	TRUE	TRUE	2	2

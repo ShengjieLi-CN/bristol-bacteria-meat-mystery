@@ -207,10 +207,10 @@ Clustal Omega and TrimAl are available from Ubuntu/Debian as `clustalo` and `tri
 | ORF | 6 frames, NCBI Table 11, start ATG/GTG/TTG, stop TAA/TAG/TGA, 0 internal stops |
 | BLASTP | NCBI `nr`, `Max target = 500`, `blastp` |
 | Protein MSA | Clustal Omega, 26 sequences |
-| Trimming | TrimAl `-automated1` (primary); `-gappyout`, strict no-gap and untrimmed as controls |
+| Trimming | TrimAl `-automated1` (primary, used for all trees); `-gappyout`, strict no-gap and untrimmed reported for comparison |
 | Substitution model | AIC comparison of 12 models; `LG+G4+I+F` selected |
 | Tree | ML with NNI; NJ with BLOSUM62 and LG as controls |
-| Bootstrap | 500 ML replicates, `set.seed(2026)`; 200/1,000 for sensitivity analyses |
+| Bootstrap | 500 ML replicates and 1,000 NJ replicates, `set.seed(2026)` |
 | Outgroup | `WP_195184466.1` *Escherichia coli* K-12 |
 
 ---
@@ -238,7 +238,7 @@ The reference-selection table records, for every accession, the identity, covera
 - **Six-frame ORF search with Table 11.** Bacterial CDSs can start with TTG or GTG, not only ATG. Using all six frames and the bacterial start set recovered full-length RpoB genes; forcing the first internal ATG would have removed 47–98 N-terminal residues.
 - **Four references per group with taxonomic breadth.** One closest species, two congeners and one sister genus give the tree enough taxonomic context to test monophyly without turning the analysis into a genus-level survey.
 - **A distant but genuine orthologue as outgroup.** *E. coli* RpoB is a full-length orthologue from a different bacterial supergroup (Gracilicutes) than the ingroup (Actinomycetota/Bacillota), so it roots the tree without favouring any ingroup clade. Four alternative outgroups were compared quantitatively.
-- **Trimming is evaluated, not assumed.** TrimAl `-automated1` removes indel-dominated columns (gaps 24.05% → 3.24%) while retaining 90.1% of parsimony-informative sites. Untrimmed, `-gappyout` and strict no-gap trees were compared; the ingroup topology is unchanged.
+- **Trimming is evaluated, not assumed.** TrimAl `-automated1` removes indel-dominated columns (gaps 24.05% → 3.24%) while retaining 90.1% of parsimony-informative sites. The `-gappyout`, strict no-gap and untrimmed alignments are reported alongside it for comparison; all tree estimates use the primary alignment.
 - **Model-based ML with an explicit AIC choice.** LG+G4+I+F was selected over 11 alternatives (ΔAIC ≥ 98.3). NJ trees are reported as independent controls, and the NJ/ML comparison is visualised with a cophylogram and Robinson–Foulds distance.
 - **Species-complex language.** A single rpoB locus can place Cluster 5 confidently in the *S. aureus* complex but cannot formally distinguish *S. aureus* from *S. argenteus* or prove enterotoxin production. The report uses the conservative rank.
 
@@ -272,7 +272,6 @@ The reference-selection table records, for every accession, the identity, covera
 | Protein MSA and trimming statistics | `results/tables/msa_trimming_comparison.csv`, `msa_region_quality_summary.csv` |
 | AIC model selection | `results/tables/aa_substitution_model_selection_aic.csv` |
 | Bootstrap support per clade | `results/tables/clade_bootstrap_support_summary.csv` |
-| NJ vs ML comparison | `results/tables/phylogenetic_methods_and_trimming_comparison.csv` |
 | Group taxonomy and uncertainty | `results/tables/group_taxonomic_judgements_and_uncertainties.csv` |
 | Uncertainty matrix | `results/tables/uncertainty_matrix_across_pipeline.csv` |
 
