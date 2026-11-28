@@ -15,8 +15,6 @@
 #       `optim.pml(..., rearrangement="NNI")`, `AIC()`, `bootstrap.pml()`,
 #       `plotBS()`, `RF.dist()`
 #     * `treesurgeon`: `root_node()`, `clade_support()`
-#     * `phytools`: `cophylo()` for visualising NJ vs ML topological concordance
-#     * `ggplot2`: AIC model-selection visualisation
 #   - Week 3 Lecture & Practical (Slides 21-34, PracticalWeek3.docx, Recap):
 #     * Setting negative NJ branch lengths to 0; outgroup rooting; scale bar in
 #       substitutions per site; evaluating trimming & outgroup sensitivity
@@ -37,15 +35,13 @@ if (dir.exists(local_r_lib)) {
   .libPaths(c(local_r_lib, .libPaths()))
 }
 
-# Load core Week 5 packages first (`ape`, `phangorn`, `phytools`, `ggplot2`)
+# Load core Week 5 packages first (`ape`, `phangorn`)
 # Note: `treesurgeon` is called via `treesurgeon::root_node` / `treesurgeon::clade_support`
 # during `bootstrap.pml` so `TreeTools` does not mask `phangorn::[.phyDat`, then attached
 # explicitly via `library(treesurgeon)` for tree support & session verification.
 suppressPackageStartupMessages({
   library(ape)
   library(phangorn)
-  library(phytools)
-  library(ggplot2)
   library(parallel)
 })
 stopifnot(requireNamespace("treesurgeon", quietly = TRUE))
@@ -423,7 +419,7 @@ ape::write.tree(disp_tr, file.path(tree_dir, "ml_best_LG_G4_I_F_automated1_displ
 }
 
 # ------------------------------------------------------------------------------
-# 6. Render REQUIRED FIGURE 3 (`fig3_rooted_phylogenetic_tree.{png,svg,pdf}`)
+# 6. Render REQUIRED FIGURE 3 (`fig3_rooted_phylogenetic_tree.png`)
 # ------------------------------------------------------------------------------
 cat("=== [R Step 2.4] Rendering Required Figure 3 (Publication-Grade Rooted ML Phylogram) ===\n")
 
@@ -673,177 +669,20 @@ png(file.path(fig_dir, "fig3_rooted_phylogenetic_tree.png"), width = 14.5, heigh
 draw_required_figure3()
 dev.off()
 
-svg(file.path(fig_dir, "fig3_rooted_phylogenetic_tree.svg"), width = 14.5, height = 10.2)
-draw_required_figure3()
-dev.off()
-
-grDevices::cairo_pdf(file.path(fig_dir, "fig3_rooted_phylogenetic_tree.pdf"), width = 14.5, height = 10.2)
-draw_required_figure3()
-dev.off()
-
 if (replot_fig3_only) {
-  cat("[03_estimate_tree.R --replot-fig3] Re-rendered Figure 3 (.png/.svg/.pdf) cleanly.\n")
+  cat("[03_estimate_tree.R --replot-fig3] Re-rendered Figure 3 (.png) cleanly.\n")
   quit(save = "no", status = 0)
 }
 
 # ------------------------------------------------------------------------------
-# 7. Render Supplementary Figure S2 (`phytools::cophylo` NJ vs ML + 5 Subclade Zooms)
-# ------------------------------------------------------------------------------
-cat("=== [R Step 2.5] Rendering Supplementary Figures S2 (cophylo + subclades) & S3 (AIC) ===\n")
-
-draw_supp_fig_s2 <- function() {
-  old_par <- par(no.readonly = TRUE)
-  on.exit(par(old_par), add = TRUE)
-
-  layout(matrix(c(
-    1, 1, 1, 1, 1,
-    2, 3, 4, 5, 6
-  ), nrow = 2, byrow = TRUE), heights = c(1.55, 1.15))
-
-  # Top panel: Week 5 Section 3.3 `phytools::cophylo()` comparing NJ (Blosum62) vs ML (LG+G4+I+F)
-  short_map <- setNames(
-    vapply(seq_len(nrow(meta_df)), function(i) {
-      r <- meta_df[i, ]
-      if (r$role == "Representative") {
-        paste0("*C", r$cluster_id, "_", r$tip_id)
-      } else if (r$role == "Outgroup") {
-        "OUT_E.coli_WP_195184466.1"
-      } else {
-        sp <- strsplit(r$scientific_name, "\\s+")[[1]]
-        paste0("C", r$cluster_id, "_", substr(sp[1], 1, 1), ".", sp[2])
-      }
-    }, character(1)),
-    meta_df$tip_id
-  )
-
-  t_nj <- rooted_nj_blosum
-  t_ml <- rooted_ml_auto
-  t_nj$tip.label <- unname(short_map[t_nj$tip.label])
-  t_ml$tip.label <- unname(short_map[t_ml$tip.label])
-  t_nj$edge.length <- NULL
-  t_ml$edge.length <- NULL
-  coph_obj <- phytools::cophylo(t_nj, t_ml, rotate = TRUE)
-
-  # Colour linking lines by cluster
-  assoc_tips <- coph_obj$assoc[, 1]
-  link_cols <- vapply(assoc_tips, function(lbl) {
-    if (grepl("^OUT_", lbl)) return(grDevices::adjustcolor("#252525", 0.55))
-    cid <- sub("^\\*?C([1-5])_.*$", "\\1", lbl)
-    grDevices::adjustcolor(cluster_cols[[cid]], 0.55)
-  }, character(1))
-
-  phytools::plot.cophylo(
-    coph_obj,
-    link.type = "curved",
-    link.lwd = 2.4,
-    link.lty = "solid",
-    link.col = link_cols,
-    fsize = 0.72,
-    use.edge.lengths = FALSE,
-    pts = FALSE,
-    mar = c(1.2, 1.5, 3.0, 1.5)
-  )
-  mtext(
-    sprintf("A. Topological Concordance Between Rooted Neighbour-Joining (Left, Blosum62) and Rooted Maximum-Likelihood (Right, %s) via phytools::cophylo (Unrooted RF = %d)",
-            best_model_id, phangorn::RF.dist(rooted_nj_blosum, rooted_ml_auto, rooted = FALSE)),
-    side = 3, line = 1.0, cex = 0.92, font = 2
-  )
-
-  # Bottom 5 panels: Zoomed phylograms of Cluster 1..5 showing true intra-family / species-complex branch lengths
-  for (cid in as.character(1:5)) {
-    sub_tips <- meta_df$tip_id[meta_df$cluster_id == cid]
-    mrca_nd  <- ape::getMRCA(ml_export_tr, sub_tips)
-    sub_tr   <- ape::ladderize(ape::extract.clade(ml_export_tr, mrca_nd), right = FALSE)
-    sub_tr$tip.label <- vapply(sub_tr$tip.label, function(tid) {
-      mr <- meta_df[meta_df$tip_id == tid, ]
-      if (mr$role == "Representative") {
-        paste0("\u2605 ", tid)
-      } else {
-        sp <- strsplit(mr$scientific_name, "\\s+")[[1]]
-        paste0(substr(sp[1], 1, 1), ". ", sp[2])
-      }
-    }, character(1))
-
-    par(mar = c(3.4, 0.6, 2.5, 0.8), xpd = TRUE)
-    max_d <- max(ape::node.depth.edgelength(sub_tr))
-    ape::plot.phylo(
-      sub_tr,
-      type = "phylogram",
-      use.edge.length = TRUE,
-      edge.color = cluster_cols[[cid]],
-      edge.width = 2.2,
-      cex = 0.78,
-      font = ifelse(grepl("^\u2605", sub_tr$tip.label), 2, 3),
-      x.lim = c(0, max_d * 2.15),
-      no.margin = FALSE
-    )
-    if (!is.null(sub_tr$node.label)) {
-      ape::nodelabels(text = paste0(sub_tr$node.label, "%"), cex = 0.68, font = 2,
-                      frame = "none", adj = c(1.1, -0.35), col = "#222222")
-    }
-    sb <- if (max_d > 0.12) 0.05 else 0.02
-    ape::add.scale.bar(x = 0, y = 0.65, length = sb, cex = 0.68, lwd = 1.8, col = "#222222")
-    fam_nm <- unique(meta_df$family[meta_df$cluster_id == cid])[1]
-    title(main = sprintf("B%s. Cluster %s\n(%s)", cid, cid, fam_nm), cex.main = 0.86, col.main = cluster_cols[[cid]])
-  }
-}
-
-png(file.path(fig_dir, "figS2_nj_vs_ml_cophylo_and_subclades.png"), width = 15.0, height = 9.6, units = "in", res = 300)
-draw_supp_fig_s2()
-dev.off()
-
-svg(file.path(fig_dir, "figS2_nj_vs_ml_cophylo_and_subclades.svg"), width = 15.0, height = 9.6)
-draw_supp_fig_s2()
-dev.off()
-
-# Supplementary Figure S3: Amino Acid Model Selection via AIC (`ggplot2`)
-aic_plot_df <- aic_df
-aic_plot_df$model_id <- factor(aic_plot_df$model_id, levels = rev(aic_plot_df$model_id))
-aic_plot_df$Group <- ifelse(aic_plot_df$is_selected_primary, "Selected Optimal Model (Lowest AIC)",
-                     ifelse(grepl("\\+G4", aic_plot_df$model_id), "Gamma Rate-Heterogeneity Models (+G4/+I/+F)",
-                            "Uniform-Rate Empirical Models"))
-
-p_aic <- ggplot(aic_plot_df, aes(x = delta_AIC, y = model_id, fill = Group)) +
-  geom_col(width = 0.68, colour = "#222222", linewidth = 0.3) +
-  geom_text(aes(label = sprintf("Delta AIC = %.1f (logL = %.1f)", delta_AIC, logLik)),
-            hjust = -0.04, size = 3.0, fontface = "bold") +
-  scale_fill_manual(values = c(
-    "Selected Optimal Model (Lowest AIC)" = "#1B9E77",
-    "Gamma Rate-Heterogeneity Models (+G4/+I/+F)" = "#56B4E9",
-    "Uniform-Rate Empirical Models" = "#E69F00"
-  )) +
-  scale_x_continuous(expand = expansion(mult = c(0, 0.54))) +
-  guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
-  labs(
-    title = "Amino Acid Substitution Model Selection via AIC (Week 5 Section 3.4)",
-    subtitle = "Evaluated on TrimAl -automated1 RpoB alignment (26 taxa, 1,169 aa columns)",
-    x = "Delta AIC Relative to Best-Fit Model (Lower = Stronger Support)",
-    y = "Candidate Substitution Model",
-    fill = "Model Class"
-  ) +
-  theme_classic(base_size = 11) +
-  theme(
-    plot.title = element_text(face = "bold", size = 11.2),
-    plot.subtitle = element_text(size = 8.8, colour = "#4D4D4D"),
-    legend.position = "bottom",
-    legend.title = element_text(face = "bold", size = 8.8),
-    legend.text = element_text(size = 8.2)
-  )
-
-ggplot2::ggsave(file.path(fig_dir, "figS3_model_selection_aic.png"), p_aic, width = 8.4, height = 6.6, dpi = 300)
-grDevices::svg(file.path(fig_dir, "figS3_model_selection_aic.svg"), width = 8.4, height = 6.6)
-print(p_aic)
-grDevices::dev.off()
-
-# ------------------------------------------------------------------------------
-# 8. Save R Session Info & Package Citations (ESS Example 1 / Week 5 Convention)
+# 7. Save R Session Info & Package Citations (ESS Example 1 / Week 5 Convention)
 # ------------------------------------------------------------------------------
 sess_file <- file.path(res_dir, "r_session_info.txt")
 sink(sess_file)
 cat("=== DAY 5 R Phylogenetics & Bootstrap Session Info ===\n")
 print(sessionInfo())
 cat("\n=== Package Citations ===\n")
-for (pkg in c("ape", "phangorn", "phytools", "treesurgeon", "ggplot2")) {
+for (pkg in c("ape", "phangorn", "treesurgeon")) {
   cat(sprintf("\n--- citation('%s') ---\n", pkg))
   print(citation(pkg))
 }

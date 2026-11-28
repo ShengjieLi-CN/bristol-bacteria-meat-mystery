@@ -305,7 +305,7 @@ def main() -> None:
     unc_df.to_csv(res_dir / "uncertainty_matrix_across_pipeline.csv", index=False)
     unc_df.to_csv(res_dir / "uncertainty_matrix_across_pipeline.tsv", sep="\t", index=False)
 
-    print("[03_synthesize_taxonomic_judgements] Exported pairwise AA diffs, 5-group taxonomic judgements, and 7-dimension uncertainty matrix.")
+    print("[09_synthesise_taxonomy.py] Exported pairwise AA diffs, 5-group taxonomic judgements, and 7-dimension uncertainty matrix.")
 
 
 if __name__ == "__main__":

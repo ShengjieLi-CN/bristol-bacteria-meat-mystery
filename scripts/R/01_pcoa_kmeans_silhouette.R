@@ -578,7 +578,7 @@ write.csv(prop_df, file.path(res_dir, "outlet_by_cluster_proportions.csv"), row.
 # ==============================================================================
 # 7. High-Resolution Figures Rendered with ggplot2 (Week 5 Section 1.8 & 2.3)
 # ==============================================================================
-cat("=== [R Step 2.4] Rendering PCoA, Silhouette & Distribution Figures with ggplot2 ===\n")
+cat("=== [R Step 2.4] Rendering Required Figures 1 & 2 (PCoA) with ggplot2 ===\n")
 
 outlet_levels <- paste0("outlet_0", 1:8)
 outlet_cols <- c(
@@ -665,8 +665,6 @@ p_fig1 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, fill = Outlet)) +
 
 ggsave(file.path(fig_dir, "fig1_pcoa_by_outlet.png"), plot = p_fig1,
        width = 9.5, height = 6.1, dpi = 220, bg = "white")
-ggsave(file.path(fig_dir, "fig1_pcoa_by_outlet.svg"), plot = p_fig1,
-       width = 9.5, height = 6.1, device = grDevices::svg, bg = "white")
 
 # Figure 2: PCoA (Axes 1 & 2) Coloured by Inferred Sequence Group (ggplot2, Week 5 Section 2.3)
 p_fig2 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, fill = Clusters)) +
@@ -695,202 +693,7 @@ p_fig2 <- ggplot(pcoa_df, aes(x = PCoA1, y = PCoA2, fill = Clusters)) +
 
 ggsave(file.path(fig_dir, "fig2_pcoa_by_cluster.png"), plot = p_fig2,
        width = 10.2, height = 6.1, dpi = 220, bg = "white")
-ggsave(file.path(fig_dir, "fig2_pcoa_by_cluster.svg"), plot = p_fig2,
-       width = 10.2, height = 6.1, device = grDevices::svg, bg = "white")
 
-# Figure 3: 2x2 Composite comparing PCoA1 vs 2 and PCoA3 vs 4 (ggplot2, Week 5 Section 1.8)
-compact_theme <- base_pcoa_theme +
-  theme(
-    plot.title = element_text(face = "bold", size = 11.5),
-    plot.subtitle = element_text(size = 8.5, colour = "#4D4D4D"),
-    axis.title = element_text(face = "bold", size = 10),
-    legend.title = element_text(face = "bold", size = 9.5),
-    legend.text = element_text(size = 8.5),
-    legend.key.height = unit(0.45, "cm")
-  )
-
-p3_a <- p_fig1 +
-  labs(
-    title = "(A) PCoA Axes 1 vs 2 — Coloured by Food Outlet",
-    subtitle = sprintf("Axes 1 & 2 explain %.2f%% of positive-eigenvalue variance", sum(pcoa_m1$var_pct[1:2]))
-  ) + compact_theme
-
-p3_b <- p_fig2 +
-  labs(
-    title = "(B) PCoA Axes 1 vs 2 — Coloured by Inferred Sequence Group",
-    subtitle = "Clusters 4 & 5 separate on Axes 1-2; Clusters 1, 2 & 3 overlap here and separate on PCoA3-4 (Panel D)"
-  ) + compact_theme
-
-p3_c <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, fill = Outlet)) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "#CCCCCC", linewidth = 0.6) +
-  geom_vline(xintercept = 0, linetype = "dashed", colour = "#CCCCCC", linewidth = 0.6) +
-  geom_point(shape = 21, size = 3.0, alpha = 0.92, colour = "#1A1A1A", stroke = 0.55) +
-  scale_fill_manual(values = outlet_cols, labels = outlet_leg_labels, name = "Food Outlet") +
-  scale_x_continuous(expand = expansion(mult = 0.14)) +
-  scale_y_continuous(expand = expansion(mult = 0.14)) +
-  labs(
-    x = xlab34,
-    y = ylab34,
-    title = "(C) PCoA Axes 3 vs 4 — Coloured by Food Outlet",
-    subtitle = sprintf("Axes 3 & 4 explain %.2f%% (PCoA1-4 cumulative = %.2f%%)",
-                       sum(pcoa_m1$var_pct[3:4]), sum(pcoa_m1$var_pct[1:4]))
-  ) + compact_theme
-
-p3_d <- ggplot(pcoa_df, aes(x = PCoA3, y = PCoA4, fill = Clusters)) +
-  geom_hline(yintercept = 0, linetype = "dashed", colour = "#CCCCCC", linewidth = 0.6) +
-  geom_vline(xintercept = 0, linetype = "dashed", colour = "#CCCCCC", linewidth = 0.6) +
-  geom_point(shape = 21, size = 3.0, alpha = 0.92, colour = "#1A1A1A", stroke = 0.55) +
-  geom_segment(data = cent_df, aes(x = PCoA3, y = PCoA4, xend = lab_x34, yend = lab_y34),
-               inherit.aes = FALSE, colour = "#555555", linewidth = 0.45) +
-  geom_point(data = cent_df, aes(x = PCoA3, y = PCoA4, fill = Clusters),
-             shape = 23, size = 3.8, colour = "#000000", stroke = 1.0, show.legend = FALSE) +
-  geom_label(data = cent_df, aes(x = lab_x34, y = lab_y34, label = Clusters),
-             inherit.aes = FALSE, fontface = "bold", size = 3.2, colour = "#141414",
-             fill = "white", alpha = 0.92, linewidth = 0.25, label.padding = unit(0.16, "lines")) +
-  scale_fill_manual(values = cluster_cols, labels = cluster_leg_labels,
-                    name = sprintf("Sequence Group (k=%d)", optimal_k)) +
-  scale_x_continuous(expand = expansion(mult = 0.16)) +
-  scale_y_continuous(expand = expansion(mult = 0.18)) +
-  labs(
-    x = xlab34,
-    y = ylab34,
-    title = "(D) PCoA Axes 3 vs 4 — Coloured by Inferred Sequence Group",
-    subtitle = sprintf("PCoA3 separates Cluster 3 (+%.3f); PCoA4 separates Cluster 1 (+%.3f) vs Cluster 2 (%.3f)",
-                       cluster_sum_df$pcoa3_centroid[3],
-                       cluster_sum_df$pcoa4_centroid[1],
-                       cluster_sum_df$pcoa4_centroid[2])
-  ) + compact_theme
-
-make_grid_grob <- function(..., ncol = 2) {
-  grDevices::pdf(NULL)
-  on.exit(grDevices::dev.off(), add = TRUE)
-  gridExtra::arrangeGrob(..., ncol = ncol)
-}
-
-g_fig3 <- make_grid_grob(p3_a, p3_b, p3_c, p3_d, ncol = 2)
-ggsave(file.path(fig_dir, "fig3_pcoa_axes12_and_34_comparison.png"), plot = g_fig3,
-       width = 16.5, height = 10.2, dpi = 210, bg = "white")
-
-# Figure 4: Silhouette Analysis (ggplot2 2-panel)
-lbl_jc10 <- sprintf("JC69 + PCoA1-10 (Week 5 standard, max=%.4f at k=%d)",
-                    max(sil_table$sil_jc69_pw_pcoa10_mean), optimal_k)
-lbl_jc4  <- sprintf("JC69 + PCoA1-4 (%.2f%% var, max=%.4f at k=%d)",
-                    sum(pcoa_m1$var_pct[1:4]), max(sil_table$sil_jc69_pw_pcoa4_mean), optimal_k)
-lbl_raw  <- sprintf("Raw p-dist + PCoA1-10 (max=%.4f at k=%d)",
-                    max(sil_table$sil_raw_pw_pcoa10_mean), optimal_k)
-
-sil_long <- rbind(
-  data.frame(k = sil_table$k, mean_sil = sil_table$sil_jc69_pw_pcoa10_mean,
-             Series = lbl_jc10, stringsAsFactors = FALSE),
-  data.frame(k = sil_table$k, mean_sil = sil_table$sil_jc69_pw_pcoa4_mean,
-             Series = lbl_jc4, stringsAsFactors = FALSE),
-  data.frame(k = sil_table$k, mean_sil = sil_table$sil_raw_pw_pcoa10_mean,
-             Series = lbl_raw, stringsAsFactors = FALSE)
-)
-sil_long$Series <- factor(sil_long$Series, levels = c(lbl_jc10, lbl_jc4, lbl_raw))
-sil_series_cols <- setNames(c("#0072B2", "#009E73", "#CC79A7"), c(lbl_jc10, lbl_jc4, lbl_raw))
-sil_series_shps <- setNames(c(19, 17, 15), c(lbl_jc10, lbl_jc4, lbl_raw))
-
-p4_a <- ggplot(sil_long, aes(x = k, y = mean_sil, colour = Series, shape = Series)) +
-  geom_vline(xintercept = optimal_k, linetype = "dashed", colour = "#D95F02", linewidth = 0.9) +
-  geom_line(linewidth = 1.05) +
-  geom_point(size = 3.0) +
-  annotate("text", x = optimal_k + 0.18, y = 0.98,
-           label = sprintf("Optimal k = %d", optimal_k),
-           colour = "#D95F02", fontface = "bold", hjust = 0, size = 3.8) +
-  scale_x_continuous(breaks = k_values) +
-  scale_y_continuous(limits = c(0.30, 1.00)) +
-  scale_colour_manual(values = sil_series_cols, name = NULL) +
-  scale_shape_manual(values = sil_series_shps, name = NULL) +
-  labs(
-    x = "Number of Clusters (k)",
-    y = "Mean Silhouette Width",
-    title = "(A) Choosing Optimal k via cluster::silhouette",
-    subtitle = "k-means (Hartigan-Wong, nstart = 50, set.seed = 123) across k = 2..10"
-  ) +
-  base_pcoa_theme +
-  theme(
-    legend.position = "bottom",
-    legend.direction = "vertical",
-    legend.text = element_text(size = 8.8)
-  )
-
-ord_idx <- order(pcoa_df$cluster_id, -pcoa_df$silhouette_width)
-sil_prof_df <- data.frame(
-  rank_pos = rev(seq_len(N)),
-  sil_width = pcoa_df$silhouette_width[ord_idx],
-  Clusters = factor(pcoa_df$cluster_label[ord_idx], levels = cluster_levels)
-)
-
-p4_b <- ggplot(sil_prof_df, aes(x = rank_pos, y = sil_width, fill = Clusters)) +
-  geom_col(width = 0.85) +
-  geom_hline(yintercept = mean(pcoa_df$silhouette_width), linetype = "dashed",
-             colour = "#C81414", linewidth = 0.9) +
-  coord_flip() +
-  scale_fill_manual(values = cluster_cols, name = "Sequence Group") +
-  scale_y_continuous(limits = c(0, 1.0), expand = expansion(mult = c(0, 0.02))) +
-  labs(
-    x = sprintf("100 Bacterial Isolates (Grouped by Cluster 1..%d)", optimal_k),
-    y = "Silhouette Width s(i)",
-    title = sprintf("(B) Per-Sequence Silhouette Profile at k = %d", optimal_k),
-    subtitle = sprintf("Mean s(i) = %.4f; Range = [%.4f, %.4f]; %d negative values",
-                       mean(pcoa_df$silhouette_width), min(pcoa_df$silhouette_width),
-                       max(pcoa_df$silhouette_width), sum(pcoa_df$silhouette_width < 0))
-  ) +
-  base_pcoa_theme +
-  theme(
-    axis.text.y = element_blank(),
-    axis.ticks.y = element_blank(),
-    legend.position = "bottom",
-    legend.title = element_blank(),
-    legend.text = element_text(size = 8.8)
-  ) +
-  guides(fill = guide_legend(nrow = 1))
-
-g_fig4 <- make_grid_grob(p4_a, p4_b, ncol = 2)
-ggsave(file.path(fig_dir, "fig4_silhouette_analysis.png"), plot = g_fig4,
-       width = 13.5, height = 6.2, dpi = 210, bg = "white")
-
-# Figure 5: Outlet x Sequence Group Distribution (ggplot2 Stacked Bar Charts)
-dist_long <- as.data.frame(cont_tab, stringsAsFactors = FALSE)
-colnames(dist_long) <- c("outlet_id", "cluster_key", "count")
-dist_long$Outlet <- factor(sub("outlet_", "Out_", dist_long$outlet_id),
-                           levels = paste0("Out_0", 1:8))
-dist_long$Clusters <- factor(sub("_", " ", dist_long$cluster_key), levels = cluster_levels)
-outlet_totals <- rowSums(count_mat)
-dist_long$pct <- 100.0 * dist_long$count / outlet_totals[dist_long$outlet_id]
-
-p5_a <- ggplot(dist_long, aes(x = Outlet, y = count, fill = Clusters)) +
-  geom_col(colour = "#FFFFFF", linewidth = 0.25) +
-  scale_fill_manual(values = cluster_cols, name = "Sequence Group") +
-  scale_y_continuous(limits = c(0, 16), breaks = seq(0, 16, 2), expand = expansion(mult = c(0, 0.03))) +
-  labs(
-    x = "Food Outlet",
-    y = "Number of Bacterial Isolates",
-    title = "(A) Sequence Group Counts by Food Outlet",
-    subtitle = "Raw isolate counts per outlet (total n = 8 to 15 per outlet)"
-  ) +
-  base_pcoa_theme +
-  theme(legend.position = "bottom", legend.title = element_blank()) +
-  guides(fill = guide_legend(nrow = 1))
-
-p5_b <- ggplot(dist_long, aes(x = Outlet, y = pct, fill = Clusters)) +
-  geom_col(colour = "#FFFFFF", linewidth = 0.25) +
-  scale_fill_manual(values = cluster_cols, name = "Sequence Group") +
-  scale_y_continuous(limits = c(0, 105), breaks = seq(0, 100, 20), expand = expansion(mult = c(0, 0.03))) +
-  labs(
-    x = "Food Outlet",
-    y = "Percentage of Outlet Isolates (%)",
-    title = "(B) Sequence Group Proportions (%) by Food Outlet",
-    subtitle = "Cluster 5 is restricted exclusively to outlet_01 (60.0%) and outlet_02 (53.3%)"
-  ) +
-  base_pcoa_theme +
-  theme(legend.position = "bottom", legend.title = element_blank()) +
-  guides(fill = guide_legend(nrow = 1))
-
-g_fig5 <- make_grid_grob(p5_a, p5_b, ncol = 2)
-ggsave(file.path(fig_dir, "fig5_outlet_cluster_distribution.png"), plot = g_fig5,
-       width = 13.5, height = 6.0, dpi = 210, bg = "white")
 
 # ==============================================================================
 # 8. Save R Session Information & Citations (ESS Example 1 / Example 4)
@@ -910,4 +713,4 @@ print(citation("gridExtra"))
 sink()
 
 cat("Saved R sessionInfo() and package citations to:", session_log, "\n")
-cat("=== DONE: 02_run_r_pcoa_kmeans_silhouette.R completed successfully ===\n")
+cat("=== DONE: 01_pcoa_kmeans_silhouette.R completed successfully ===\n")

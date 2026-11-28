@@ -772,7 +772,7 @@ def main() -> None:
     pd.DataFrame(meta_26_rows).to_csv(RESULTS_DIR / "sequence_metadata_for_day5_tree.csv", index=False)
 
     print(
-        f"[01_curate_blastp_and_prepare_fastas] SUCCESS: "
+        f"[06_curate_blastp_references.py] SUCCESS: "
         f"5 representatives annotated as RpoB, 20 unique RefSeq references + 1 outgroup ({PRIMARY_OUTGROUP_ACCESSION}) "
         f"curated and exported (26-sequence Day 5 FASTA ready)."
     )

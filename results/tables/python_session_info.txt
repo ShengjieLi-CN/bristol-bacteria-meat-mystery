@@ -1,9 +1,8 @@
 === DAY 5 Python Session & CLI Alignment Tool Info ===
-Python: 3.12.3 (DAY5/venv/bin/python)
+Python: 3.12.3 (/home/shengjie/Workspace/Pipeline Analysis Brief/DAY5/venv/bin/python)
 Biopython: 1.83
 pandas: 3.1.1
 numpy: 2.5.5
 scipy: 1.18.1
-matplotlib: 3.11.2
-Clustal Omega: 1.2.4 (DAY5/bin/clustalo)
-TrimAl: trimAl v1.5.rev1 build[2025-11-25] (DAY5/bin/trimal)
+Clustal Omega: 1.2.4 (/home/shengjie/Workspace/Pipeline Analysis Brief/DAY5/bin/clustalo)
+TrimAl: trimAl v1.5.rev1 build[2025-11-25] (/home/shengjie/Workspace/Pipeline Analysis Brief/DAY5/bin/trimal)

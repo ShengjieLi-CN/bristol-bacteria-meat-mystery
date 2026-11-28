@@ -144,4 +144,4 @@ cat("\n=== Package Citations ===\n")
 print(citation("ape"))
 sink()
 
-cat("[03_verify_r_phylogenetics_compatibility] SUCCESS: R ape read.FASTA, dist.aa, nj, root, is.monophyletic, and Newick round-trip all passed (26 tips).\n")
+cat("[02_verify_phylo_compatibility.R] SUCCESS: R ape read.FASTA, dist.aa, nj, root, is.monophyletic, and Newick round-trip all passed (26 tips).\n")

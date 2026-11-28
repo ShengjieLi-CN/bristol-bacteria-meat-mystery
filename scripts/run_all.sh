@@ -44,7 +44,7 @@ run_step "Stage 2a - DNA multiple sequence alignment"        "${PYTHON}" scripts
 run_step "Stage 2b - PCoA, k-means and silhouette"           "${RSCRIPT}" scripts/R/01_pcoa_kmeans_silhouette.R
 run_step "Stage 3a - representative sequence selection"      "${PYTHON}" scripts/python/03_select_representatives.py
 run_step "Stage 3b - ORF prediction and translation"         "${PYTHON}" scripts/python/04_predict_orfs_translate.py
-run_step "Stage 3c - pandas summaries and figures"           "${PYTHON}" scripts/python/05_pandas_figures.py
+run_step "Stage 3c - pandas tabular summaries"                "${PYTHON}" scripts/python/05_pandas_summaries.py
 run_step "Stage 4a - BLASTP curation, references, outgroup"  "${PYTHON}" scripts/python/06_curate_blastp_references.py
 run_step "Stage 4b - outgroup and downstream MSA checks"     "${PYTHON}" scripts/python/07_verify_outgroup_msa.py
 run_step "Stage 4c - R phylogenetics compatibility check"    "${RSCRIPT}" scripts/R/02_verify_phylo_compatibility.R

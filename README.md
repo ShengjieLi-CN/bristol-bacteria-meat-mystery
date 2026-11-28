@@ -66,7 +66,7 @@ The analysis asks five questions:
 │   │   ├── 02_align_dna_clustalo.py
 │   │   ├── 03_select_representatives.py
 │   │   ├── 04_predict_orfs_translate.py
-│   │   ├── 05_pandas_figures.py
+│   │   ├── 05_pandas_summaries.py
 │   │   ├── 06_curate_blastp_references.py
 │   │   ├── 07_verify_outgroup_msa.py
 │   │   ├── 08_protein_msa_trimming.py
@@ -77,7 +77,7 @@ The analysis asks five questions:
 │       └── 03_estimate_tree.R
 ├── results/
 │   ├── tables/                        # all CSV/TSV result tables, logs and QC reports
-│   ├── figures/                       # PNG/SVG/PDF figures, including the three required figures
+│   ├── figures/                       # The three required figures (PNG)
 │   ├── alignments/                    # DNA and protein alignments, guide trees, distance matrices
 │   └── trees/                         # rooted Newick/Nexus trees and bootstrap trees
 └── docs/
@@ -105,7 +105,7 @@ Rscript  scripts/R/01_pcoa_kmeans_silhouette.R
 # Stage 3 — representative sequences, ORFs and translation
 python3 scripts/python/03_select_representatives.py
 python3 scripts/python/04_predict_orfs_translate.py
-python3 scripts/python/05_pandas_figures.py
+python3 scripts/python/05_pandas_summaries.py
 
 # Stage 4 — BLASTP curation, references and outgroup
 python3 scripts/python/06_curate_blastp_references.py
@@ -149,13 +149,13 @@ A clean-room run from `data/raw/` only (no committed results, no `data/processed
 | Tool | Version used | Role |
 |---|---|---|
 | GNU Bash | ≥ 5.0 | file collection, header tagging, QC gates |
-| Python | 3.12.3 | ORF prediction, translation, table handling, figures |
+| Python | 3.12.3 | ORF prediction, translation, table handling |
 | Biopython | 1.83 | `SeqIO`, `AlignIO`, `Bio.Seq.translate`, `Phylo`, `ProtParam` |
-| pandas / NumPy / SciPy / Matplotlib | 3.1.1 / 2.x / 1.x / 3.x | tables, statistics, diagnostic figures |
+| pandas / NumPy / SciPy | 3.1.1 / 2.x / 1.x | tables and statistics |
 | R | 4.3.3 | distance, PCoA, clustering, phylogenetics, figures |
 | ape | 5.8-1 | `dist.dna`, `dist.aa`, `nj`, `root`, `read.FASTA` |
 | cluster | 2.1.6 | `silhouette` |
-| ggplot2 / gridExtra | 4.0.4 / 2.3.1 | PCoA, silhouette and distribution figures |
+| ggplot2 / gridExtra | 4.0.4 / 2.3.1 | PCoA figures (ggplot2) and multi-panel layout (gridExtra) |
 | phangorn | 2.12.1 | `pml`, `optim.pml`, `bootstrap.pml`, AIC model selection |
 | phytools | 2.5-2 | `cophylo` NJ/ML comparison |
 | treesurgeon | 0.1.0 | outgroup rooting and clade support |
@@ -250,9 +250,9 @@ The reference-selection table records, for every accession, the identity, covera
 
 | Figure | File |
 |---|---|
-| Fig. 1 — PCoA coloured by outlet | `results/figures/fig1_pcoa_by_outlet.png` (SVG alongside) |
-| Fig. 2 — PCoA coloured by sequence group | `results/figures/fig2_pcoa_by_cluster.png` (SVG alongside) |
-| Fig. 3 — rooted phylogenetic tree | `results/figures/fig3_rooted_phylogenetic_tree.png` (SVG, PDF alongside) |
+| Fig. 1 — PCoA coloured by outlet | `results/figures/fig1_pcoa_by_outlet.png` |
+| Fig. 2 — PCoA coloured by sequence group | `results/figures/fig2_pcoa_by_cluster.png` |
+| Fig. 3 — rooted phylogenetic tree | `results/figures/fig3_rooted_phylogenetic_tree.png` |
 
 ### Key tables
 

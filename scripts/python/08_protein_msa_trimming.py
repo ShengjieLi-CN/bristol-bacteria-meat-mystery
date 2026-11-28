@@ -18,7 +18,7 @@ Reference Courseware:
     * `Bio.Phylo.TreeConstruction` (`DistanceCalculator("blosum62")`,
       `DistanceTreeConstructor`) & `Bio.Phylo` (`root_with_outgroup`,
       midpoint split `X / 2`, `draw_ascii`, `Phylo.write`)
-    * `pandas`, `scipy`, `matplotlib` for tabular QC and diagnostic plotting
+    * `pandas`, `scipy` for tabular QC
 ==============================================================================
 """
 
@@ -34,10 +34,6 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.patches as mpatches
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import scipy
@@ -556,157 +552,6 @@ def main() -> None:
         f"clamped negative branches: automated1={n_neg_auto}, untrimmed={n_neg_untr}"
     )
 
-    # Step 1.7: Render Supplementary Figure S1 — MSA Quality, Conservation, Indel Structure & Trimming Diagnostics
-    fig = plt.figure(figsize=(14.5, 10.5), dpi=300)
-    gs = fig.add_gridspec(3, 2, width_ratios=[2.35, 1.0], height_ratios=[1.15, 1.35, 0.95], hspace=0.42, wspace=0.25)
-
-    # Panel A: Sliding-window conservation & gap profile + TrimAl retained tracks
-    ax_a = fig.add_subplot(gs[0, :])
-    x_cols = col_df["msa_col_1based"].to_numpy()
-    win = 15
-    kernel = np.ones(win) / win
-    smooth_cons = np.convolve(col_df["occupancy_weighted_conservation"].to_numpy(), kernel, mode="same")
-    smooth_gap = np.convolve(col_df["gap_fraction_26"].to_numpy(), kernel, mode="same")
-
-    # Highlight E. coli SI3 insertion & pfam00562 catalytic cleft
-    si3_cols = col_df.loc[col_df["structural_region"] == "Outgroup_SI3_Insertion", "msa_col_1based"]
-    if len(si3_cols) > 0:
-        ax_a.axvspan(int(si3_cols.min()), int(si3_cols.max()), color="#FDE0DD", alpha=0.75,
-                     label=f"E. coli Outgroup SI3 Insertion ({int(si3_cols.min())}–{int(si3_cols.max())})")
-    pfam_cols = col_df.loc[col_df["structural_region"] == "Catalytic_Cleft_pfam00562", "msa_col_1based"]
-    if len(pfam_cols) > 0:
-        ax_a.axvspan(int(pfam_cols.min()), int(pfam_cols.max()), color="#E5F5E0", alpha=0.55,
-                     label=f"Pfam pfam00562 Catalytic Cleft ({int(pfam_cols.min())}–{int(pfam_cols.max())})")
-    if len(motif_cols) > 0:
-        ax_a.axvspan(min(motif_cols), max(motif_cols), color="#FFF7BC", alpha=0.95,
-                     label=f"30-aa Active-Site Motif ({min(motif_cols)}–{max(motif_cols)})")
-
-    ax_a.plot(x_cols, smooth_cons, color="#08519C", lw=1.6, label="Occupancy-Weighted Conservation (15-aa window)")
-    ax_a.plot(x_cols, smooth_gap, color="#CB181D", lw=1.2, ls="--", label="Gap Fraction across 26 Taxa (15-aa window)")
-
-    # Add TrimAl retention bars at y = -0.10 and y = -0.20
-    auto_mask = col_df["kept_automated1"].to_numpy().astype(bool)
-    nogap_mask = col_df["kept_strict_nogaps"].to_numpy().astype(bool)
-    ax_a.scatter(x_cols[auto_mask], np.full(np.sum(auto_mask), -0.09), s=2.2, marker="|", color="#1B9E77",
-                 label=f"Retained by TrimAl -automated1 ({int(np.sum(auto_mask))} / {untrimmed_len} cols)")
-    ax_a.scatter(x_cols[nogap_mask], np.full(np.sum(nogap_mask), -0.18), s=2.2, marker="|", color="#7570B3",
-                 label=f"Retained by Strict Ungapped Core ({int(np.sum(nogap_mask))} / {untrimmed_len} cols)")
-
-    ax_a.set_xlim(1, untrimmed_len)
-    ax_a.set_ylim(-0.26, 1.32)
-    ax_a.axhline(0.0, color="#888888", lw=0.6)
-    ax_a.set_xlabel("Clustal Omega Protein Alignment Position (aa column)", fontweight="bold", fontsize=10)
-    ax_a.set_ylabel("Score / Gap Fraction", fontweight="bold", fontsize=10)
-    ax_a.set_title(
-        "A. Positional Conservation, Lineage-Specific Indels & TrimAl Column Retention Across 26 RpoB Proteins",
-        fontweight="bold", fontsize=11, loc="left",
-    )
-    ax_a.legend(loc="upper left", ncol=3, fontsize=7.8, frameon=True, facecolor="white", framealpha=0.95)
-    ax_a.spines["top"].set_visible(False)
-    ax_a.spines["right"].set_visible(False)
-
-    # Panel B: 26 x 1563 Alignment Matrix Overview (0 = gap, 1 = mismatch to modal AA, 2 = match to modal AA)
-    ax_b = fig.add_subplot(gs[1, 0])
-    modal_aas = []
-    for c in range(untrimmed_len):
-        ng = [ch for ch in arr_full[:, c] if ch != "-"]
-        modal_aas.append(Counter(ng).most_common(1)[0][0] if ng else "-")
-    modal_arr = np.array(modal_aas, dtype="U1")
-
-    # Reorder rows cleanly by Cluster 1..5 (rep first, then Ref1..Ref4) + Outgroup at bottom
-    ordered_indices = []
-    short_row_labels = []
-    for cid in ["1", "2", "3", "4", "5"]:
-        sub_m = meta_df[meta_df["cluster_id"] == cid]
-        for _, mrow in sub_m.iterrows():
-            idx = ids_full.index(mrow["tip_id"])
-            ordered_indices.append(idx)
-            if mrow["role"] == "Representative":
-                short_row_labels.append(f"★ C{cid} {mrow['tip_id']}")
-            else:
-                sp_short = mrow["scientific_name"].split()
-                sp_fmt = f"{sp_short[0][0]}. {sp_short[1]}" if len(sp_short) >= 2 else mrow["scientific_name"]
-                short_row_labels.append(f"  C{cid} {sp_fmt}")
-    ordered_indices.append(og_idx)
-    short_row_labels.append("  OUT E. coli (WP_195184466.1)")
-
-    mat_vis = np.zeros((26, untrimmed_len), dtype=int)
-    for r_i, orig_i in enumerate(ordered_indices):
-        row_chars = arr_full[orig_i, :]
-        mat_vis[r_i, row_chars == "-"] = 0
-        mat_vis[r_i, (row_chars != "-") & (row_chars != modal_arr)] = 1
-        mat_vis[r_i, (row_chars != "-") & (row_chars == modal_arr)] = 2
-
-    from matplotlib.colors import ListedColormap
-    cmap_aln = ListedColormap(["#F7F7F7", "#FDAE6B", "#2B8CBE"])
-    ax_b.imshow(mat_vis, aspect="auto", interpolation="nearest", cmap=cmap_aln, vmin=0, vmax=2)
-    ax_b.set_yticks(range(26))
-    ax_b.set_yticklabels(short_row_labels, fontsize=7.0, family="monospace")
-    ax_b.set_xlabel("Alignment Column (1–1,563 aa)", fontweight="bold", fontsize=9.5)
-    ax_b.set_title("B. 26-Sequence Alignment Occupancy & Homology Matrix", fontweight="bold", fontsize=10.5, loc="left")
-    for sep_y in [4.5, 9.5, 14.5, 19.5, 24.5]:
-        ax_b.axhline(sep_y, color="#333333", lw=0.7, ls=":")
-    p_gap = mpatches.Patch(color="#F7F7F7", ec="#999999", label="Alignment Gap (-)")
-    p_sub = mpatches.Patch(color="#FDAE6B", label="Substituted AA (Phylogenetic Signal)")
-    p_con = mpatches.Patch(color="#2B8CBE", label="Consensus Match AA")
-    ax_b.legend(handles=[p_con, p_sub, p_gap], loc="lower left", fontsize=7.5, frameon=True, facecolor="white")
-
-    # Panel C: Quantitative site composition across the 4 alignment regimes
-    ax_c = fig.add_subplot(gs[1, 1])
-    reg_short = ["Untrimmed\n(1,563 aa)", "Automated1\n(Primary)", "Gappyout\n(Control 1)", "NoGaps Core\n(Control 2)"]
-    ident_vals = trim_df["identical_columns_all26"].to_numpy()
-    pi_vals = trim_df["parsimony_informative_all26"].to_numpy()
-    singleton_var = trim_df["variable_columns_all26"].to_numpy() - pi_vals
-    other_gapped = trim_df["aligned_columns"].to_numpy() - ident_vals - pi_vals - singleton_var
-
-    x_pos = np.arange(len(reg_short))
-    w = 0.58
-    ax_c.bar(x_pos, ident_vals, width=w, color="#2B8CBE", label="100% Identical (All 26)")
-    ax_c.bar(x_pos, pi_vals, width=w, bottom=ident_vals, color="#1B9E77", label="Parsimony-Informative")
-    ax_c.bar(x_pos, singleton_var, width=w, bottom=ident_vals + pi_vals, color="#E6AB02", label="Singleton Variable")
-    ax_c.bar(x_pos, other_gapped, width=w, bottom=ident_vals + pi_vals + singleton_var, color="#D9D9D9", label="Gapped Invariant / Indel")
-
-    for xi, tot in enumerate(trim_df["aligned_columns"].to_numpy()):
-        gp = trim_df["overall_gap_pct"].iloc[xi]
-        ax_c.text(xi, tot + 22, f"{tot} cols\n({gp:.2f}% gap)", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
-
-    ax_c.set_xticks(x_pos)
-    ax_c.set_xticklabels(reg_short, fontsize=8.2)
-    ax_c.set_ylim(0, untrimmed_len * 1.42)
-    ax_c.set_ylabel("Number of Alignment Columns", fontweight="bold", fontsize=9.5)
-    ax_c.set_title("C. Site Composition Across Trimming Regimes", fontweight="bold", fontsize=10.5, loc="left")
-    ax_c.legend(loc="upper right", ncol=2, fontsize=7.2, frameon=True, facecolor="white", framealpha=0.95)
-    ax_c.spines["top"].set_visible(False)
-    ax_c.spines["right"].set_visible(False)
-
-    # Panel D: Native vs retained residue counts per sequence
-    ax_d = fig.add_subplot(gs[2, :])
-    u_lens = [int(seq_qc_merged.loc[seq_qc_merged["tip_id"] == ids_full[idx], "unaligned_length_aa"].iloc[0]) for idx in ordered_indices]
-    a_lens = [int(seq_qc_merged.loc[seq_qc_merged["tip_id"] == ids_full[idx], "automated1_non_gap_aa"].iloc[0]) for idx in ordered_indices]
-    bar_x = np.arange(26)
-    ax_d.bar(bar_x - 0.18, u_lens, width=0.36, color="#A6CEE3", edgecolor="#1F78B4", lw=0.6, label="Native Unaligned RpoB Length (aa)")
-    ax_d.bar(bar_x + 0.18, a_lens, width=0.36, color="#1B9E77", edgecolor="#005A32", lw=0.6,
-             label=f"Non-Gap Residues Retained in TrimAl -automated1 ({n_auto} aligned cols)")
-    ax_d.set_xticks(bar_x)
-    tick_short = [lbl.replace("★ ", "★").strip()[:16] for lbl in short_row_labels]
-    ax_d.set_xticklabels(tick_short, rotation=40, ha="right", fontsize=7.2)
-    ax_d.set_ylim(950, 1435)
-    ax_d.set_ylabel("Residues (aa)", fontweight="bold", fontsize=9.5)
-    ax_d.set_title(
-        "D. Per-Sequence RpoB Length vs Core Retained After TrimAl -automated1 (Removes Outgroup SI3 & Phylum-Specific Indels; Retains 90.5–99.8% Ingroup AA)",
-        fontweight="bold", fontsize=9.9, loc="left",
-    )
-    ax_d.legend(loc="upper left", ncol=2, fontsize=8.2, frameon=True)
-    ax_d.spines["top"].set_visible(False)
-    ax_d.spines["right"].set_visible(False)
-
-    fig.suptitle(
-        "BIOLM0052 Day 5 — RpoB Multiple Sequence Alignment Quality Inspection & TrimAl Trimming Evaluation",
-        fontweight="bold", fontsize=12.5, y=0.992,
-    )
-    fig.savefig(fig_dir / "figS1_msa_quality_and_trimal_diagnostics.png", dpi=300, bbox_inches="tight")
-    fig.savefig(fig_dir / "figS1_msa_quality_and_trimal_diagnostics.svg", bbox_inches="tight")
-    plt.close(fig)
 
     # Save Python session info
     import Bio
@@ -717,12 +562,11 @@ def main() -> None:
         f"pandas: {pd.__version__}",
         f"numpy: {np.__version__}",
         f"scipy: {scipy.__version__}",
-        f"matplotlib: {matplotlib.__version__}",
         f"Clustal Omega: {clustalo_ver} ({clustalo_bin})",
         f"TrimAl: {trimal_ver} ({trimal_bin})",
     ]
     (res_dir / "python_session_info.txt").write_text("\n".join(session_lines) + "\n", encoding="utf-8")
-    print("[01_protein_msa_and_quality_qc] COMPLETED SUCCESSFULLY.")
+    print("[08_protein_msa_trimming.py] COMPLETED SUCCESSFULLY.")
 
 
 if __name__ == "__main__":

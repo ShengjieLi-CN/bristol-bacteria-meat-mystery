@@ -42,8 +42,7 @@ The Python environment was created from scratch with `python -m venv` and `pip i
 | Result tables (CSV/TSV, excluding logs) | byte-identical |
 | DNA and protein alignments | byte-identical |
 | Newick trees | byte-identical |
-| PNG figures (15 files) | pixel-for-pixel identical |
-| SVG/PDF figures | differ only in embedded creation metadata / matplotlib clip-path IDs |
+| PNG figures (3 files) | pixel-for-pixel identical |
 | Nexus tree | differs only in the `[R-package APE, <timestamp>]` header |
 | Logs | differ only in absolute paths, elapsed time and tool-version lines |
 
