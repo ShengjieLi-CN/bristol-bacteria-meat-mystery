@@ -1,6 +1,5 @@
 #!/usr/bin/env Rscript
 
-
 cran_packages <- c(
   "ape", "cluster", "ggplot2", "gridExtra",
   "phangorn", "phytools", "remotes"
