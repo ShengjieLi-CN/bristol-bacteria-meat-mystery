@@ -1,0 +1,12 @@
+======================================================================
+BIOLM0052 Pipeline Analysis Brief — DAY 5 Automated QC Report
+======================================================================
+[PASS] Read-only DAY5 inputs & zero upstream DAY1-DAY4 interference: ro_inputs=13, writable=none, upstream_touched=none
+[PASS] Courseware Python/R/CLI tool & package compliance (Week 3, Week 5, Week 8): forbidden=none, missing_required=none
+[PASS] All 10 deliverable CSV/TSV table pairs schema & parity: all 10 CSV/TSV pairs validated with zero empty cells
+[PASS] Protein MSA integrity & TrimAl column-trimming verification: 26 sequences preserved verbatim; Untrimmed=1563 aa, Automated1=1169 aa, StrictNoGaps=1038 aa (0 gaps)
+[PASS] Independent audit of 8 Newick/Nexus trees, monophyly, AIC optimum & bootstrap support: all 8 Newick/Nexus trees strictly monophyletic across Ingroup, Phyla & all 5 Families; 0 negative edges; Phylum & Family ML BS >= 95%
+[PASS] Required Figure 3 (.png/.svg/.pdf), Diagnostic Figures S1-S3 & Group Judgements check: 9 figure files verified + 5-cluster taxonomic & uncertainty synthesis verified
+----------------------------------------------------------------------
+OVERALL DAY 5 QC STATUS: PASS (0 failures)
+======================================================================

@@ -1,0 +1,6 @@
+structural_region,n_columns,min_col,max_col,mean_gap_pct,mean_ingroup_gap_pct,mean_occ_conservation,identical_all26_cols,parsimony_informative_cols,kept_in_automated1_cols,kept_in_gappyout_cols,kept_in_nogaps_cols,kept_in_automated1_pct
+Terminal_or_Variable_Loop,164,1,1563,45.05,43.76,0.3692,0,109,113,113,0,68.9
+Conserved_RpoB_Core_PRK00405,753,19,1502,7.24,7.04,0.7561,244,431,668,668,654,88.71
+Outgroup_Specific_Indel,154,140,1304,96.15,100.0,0.0385,0,0,0,0,0,0.0
+Catalytic_Cleft_pfam00562,396,864,1420,1.8,1.86,0.82,149,200,388,388,384,97.98
+Outgroup_SI3_Insertion,96,1090,1185,96.15,100.0,0.0385,0,0,0,0,0,0.0

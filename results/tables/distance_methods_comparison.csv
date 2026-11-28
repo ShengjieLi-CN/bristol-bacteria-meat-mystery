@@ -1,0 +1,7 @@
+method_id,method_description,alignment,missing_handling,substitution_model,pairwise_sites_range,nan_pairs,min_dist,max_dist,pcoa1_2_var_pct,pcoa1_4_var_pct,optimal_k_pcoa10,mean_silhouette_opt_k,ari_vs_primary
+M0_Unaligned_Naive_JC69,Unaligned Positional Comparison + ape::dist.dna JC69,Unaligned (right-padded 3615 bp),pairwise.deletion = TRUE,JC69,3126-3615,972,0.0403,6.4111,FAIL (NaN in cmdscale),FAIL (NaN in cmdscale),FAIL,FAIL,FAIL
+M1_ClustalO_MSA_JC69_Pairwise,Clustal Omega DNA MSA + ape::dist.dna JC69 (PRIMARY),Clustal Omega DNA MSA (3897 bp),pairwise.deletion = TRUE,JC69,2883-3615,0,0.0403,0.7693,78.84,94.92,5,0.8123,1
+M2_ClustalO_MSA_JC69_Complete,Clustal Omega DNA MSA + ape::dist.dna JC69 (Complete Deletion),Clustal Omega DNA MSA (2848 core bp),pairwise.deletion = FALSE,JC69,2848-2848,0,0.0397,0.731,81.06,94.8,5,0.8058,1
+M3_ClustalO_MSA_Raw_Pairwise,Clustal Omega DNA MSA + ape::dist.dna Raw p-distance,Clustal Omega DNA MSA (3897 bp),pairwise.deletion = TRUE,raw (p-distance),2883-3615,0,0.0393,0.4811,72.7,95.38,5,0.8662,1
+M4_ClustalO_MSA_K80_Pairwise,Clustal Omega DNA MSA + ape::dist.dna Kimura 2-Parameter,Clustal Omega DNA MSA (3897 bp),pairwise.deletion = TRUE,K80 (Ts/Tv),2883-3615,0,0.0404,0.7923,79.19,94.71,5,0.8041,1
+M5_ClustalO_MSA_Raw_Complete,Clustal Omega DNA MSA + ape::dist.dna Raw (Complete Deletion),Clustal Omega DNA MSA (2848 core bp),pairwise.deletion = FALSE,raw (p-distance),2848-2848,0,0.0386,0.467,75.33,95.24,5,0.8605,1

@@ -1,0 +1,16 @@
+cluster_a,rep_a,cluster_b,rep_b,full_protein_identity_pct,full_identical_residues,full_aligned_columns,blosum62_distance,nterm_first50aa_identity_pct,nterm_identical_residues,nterm_aligned_columns
+Cluster 1,seq074_outlet_05,Cluster 1,seq074_outlet_05,100.0,1162,1162,0.0,100.0,50,50
+Cluster 1,seq074_outlet_05,Cluster 2,seq033_outlet_05,72.8,854,1173,0.25699,49.06,26,53
+Cluster 1,seq074_outlet_05,Cluster 3,seq053_outlet_02,64.93,772,1189,0.31623,35.59,21,59
+Cluster 1,seq074_outlet_05,Cluster 4,seq092_outlet_08,49.45,633,1280,0.41182,18.33,11,60
+Cluster 1,seq074_outlet_05,Cluster 5,seq068_outlet_01,51.54,651,1263,0.39494,16.67,10,60
+Cluster 2,seq033_outlet_05,Cluster 2,seq033_outlet_05,100.0,1168,1168,0.0,100.0,50,50
+Cluster 2,seq033_outlet_05,Cluster 3,seq053_outlet_02,65.27,778,1192,0.32642,32.14,18,56
+Cluster 2,seq033_outlet_05,Cluster 4,seq092_outlet_08,49.38,635,1286,0.41067,21.31,13,61
+Cluster 2,seq033_outlet_05,Cluster 5,seq068_outlet_01,52.21,661,1266,0.38621,19.67,12,61
+Cluster 3,seq053_outlet_02,Cluster 3,seq053_outlet_02,100.0,1187,1187,0.0,100.0,50,50
+Cluster 3,seq053_outlet_02,Cluster 4,seq092_outlet_08,48.34,626,1295,0.42491,19.35,12,62
+Cluster 3,seq053_outlet_02,Cluster 5,seq068_outlet_01,48.8,628,1287,0.42563,12.31,8,65
+Cluster 4,seq092_outlet_08,Cluster 4,seq092_outlet_08,100.0,1204,1204,0.0,100.0,50,50
+Cluster 4,seq092_outlet_08,Cluster 5,seq068_outlet_01,68.29,829,1214,0.27354,64.15,34,53
+Cluster 5,seq068_outlet_01,Cluster 5,seq068_outlet_01,100.0,1183,1183,0.0,100.0,50,50

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+venv/
+.venv/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+r_lib/
+
+# Local tool binaries (install with the commands in README.md)
+tools/
+bin/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+
+# Temporary logs
+*.tmp
+
+# R default device output
+Rplots.pdf

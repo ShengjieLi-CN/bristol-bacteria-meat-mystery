@@ -1,0 +1,9 @@
+outlet_id,n_sequences,min_length_bp,max_length_bp,mean_length_bp,sd_length_bp,min_gc_pct,max_gc_pct,mean_gc_pct,sd_gc_pct,n_divisible_by_3,total_ambiguous_bases,total_non_acgt_chars,min_longest_orf_aa,max_longest_orf_aa,sequence_ids
+outlet_01,15,3321,3615,3504.4,86.75,38.94,66.61,47.32,11.39,15,0,0,1106,1204,seq013;seq016;seq022;seq048;seq050;seq055;seq058;seq062;seq068;seq069;seq072;seq079;seq086;seq090;seq096
+outlet_02,15,3417,3615,3537.8,48.03,38.51,66.3,49.39,11.28,15,0,0,1138,1204,seq020;seq026;seq031;seq034;seq036;seq041;seq053;seq054;seq063;seq065;seq067;seq077;seq085;seq094;seq095
+outlet_03,12,3354,3615,3488.0,80.6,46.11,66.67,62.12,7.41,12,0,0,1118,1204,seq004;seq005;seq009;seq010;seq012;seq019;seq037;seq044;seq056;seq057;seq080;seq088
+outlet_04,8,3126,3615,3428.62,208.05,46.3,65.64,57.01,8.84,8,0,0,1042,1204,seq006;seq015;seq042;seq045;seq064;seq087;seq098;seq100
+outlet_05,15,3168,3615,3488.67,106.1,46.25,66.89,60.92,7.83,14,0,0,1056,1204,seq002;seq007;seq008;seq017;seq024;seq029;seq030;seq032;seq033;seq038;seq043;seq051;seq070;seq074;seq084
+outlet_06,11,3210,3615,3505.09,130.4,46.09,66.12,57.46,8.96,11,0,0,1069,1204,seq011;seq023;seq028;seq040;seq047;seq059;seq076;seq082;seq089;seq091;seq099
+outlet_07,12,3375,3615,3542.25,88.23,46.0,63.37,55.52,8.32,12,0,0,1125,1204,seq014;seq018;seq025;seq035;seq039;seq046;seq049;seq052;seq071;seq073;seq081;seq097
+outlet_08,12,3312,3615,3493.5,94.91,46.06,66.32,60.93,7.2,12,0,0,1103,1204,seq001;seq003;seq021;seq027;seq060;seq061;seq066;seq075;seq078;seq083;seq092;seq093

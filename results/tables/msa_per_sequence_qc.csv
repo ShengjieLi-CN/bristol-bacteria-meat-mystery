@@ -1,0 +1,27 @@
+tip_id,role,cluster_id,scientific_name,phylum,family,genus,unaligned_length_aa,untrimmed_cols,untrimmed_gaps,untrimmed_gap_pct,automated1_cols,automated1_non_gap_aa,automated1_gaps,automated1_gap_pct,pct_native_residues_retained_in_automated1,mean_pairwise_aa_identity_vs_ingroup_pct
+seq074_outlet_05,Representative,1,Unknown isolate seq074_outlet_05 (cf. Brachybacterium alimentarium),Actinomycetota,Dermabacteraceae,Brachybacterium,1162,1563,401,25.66,1169,1159,10,0.86,99.74,69.76
+seq033_outlet_05,Representative,2,Unknown isolate seq033_outlet_05 (cf. Micrococcus luteus),Actinomycetota,Micrococcaceae,Micrococcus,1168,1563,395,25.27,1169,1160,9,0.77,99.32,70.0
+seq053_outlet_02,Representative,3,Unknown isolate seq053_outlet_02 (cf. Bifidobacterium longum),Actinomycetota,Bifidobacteriaceae,Bifidobacterium,1187,1563,376,24.06,1169,1166,3,0.26,98.23,67.59
+seq092_outlet_08,Representative,4,Unknown isolate seq092_outlet_08 (cf. Lactiplantibacillus plantarum),Bacillota,Lactobacillaceae,Lactiplantibacillus,1204,1563,359,22.97,1169,1091,78,6.67,90.61,67.73
+seq068_outlet_01,Representative,5,Unknown isolate seq068_outlet_01 (cf. Staphylococcus aureus),Bacillota,Staphylococcaceae,Staphylococcus,1183,1563,380,24.31,1169,1090,79,6.76,92.14,68.84
+WP_114328543.1_Brachybacterium_alimentarium,Reference,1,Brachybacterium alimentarium,Actinomycetota,Dermabacteraceae,Brachybacterium,1162,1563,401,25.66,1169,1159,10,0.86,99.74,69.77
+WP_193116781.1_Brachybacterium_tyrofermentans,Reference,1,Brachybacterium tyrofermentans,Actinomycetota,Dermabacteraceae,Brachybacterium,1162,1563,401,25.66,1169,1159,10,0.86,99.74,69.31
+WP_096798595.1_Brachybacterium_ginsengisoli,Reference,1,Brachybacterium ginsengisoli,Actinomycetota,Dermabacteraceae,Brachybacterium,1162,1563,401,25.66,1169,1159,10,0.86,99.74,69.63
+WP_065247378.1_Dermabacter_vaginalis,Reference,1,Dermabacter vaginalis,Actinomycetota,Dermabacteraceae,Dermabacter,1161,1563,402,25.72,1169,1159,10,0.86,99.83,68.78
+WP_012751038.1_Micrococcus_luteus,Reference,2,Micrococcus luteus,Actinomycetota,Micrococcaceae,Micrococcus,1168,1563,395,25.27,1169,1160,9,0.77,99.32,70.0
+WP_184169854.1_Micrococcus_endophyticus,Reference,2,Micrococcus endophyticus,Actinomycetota,Micrococcaceae,Micrococcus,1168,1563,395,25.27,1169,1160,9,0.77,99.32,69.96
+WP_135028799.1_Micrococcus_flavus,Reference,2,Micrococcus flavus,Actinomycetota,Micrococcaceae,Micrococcus,1168,1563,395,25.27,1169,1160,9,0.77,99.32,69.62
+WP_278856784.1_Kocuria_palustris,Reference,2,Kocuria palustris,Actinomycetota,Micrococcaceae,Kocuria,1168,1563,395,25.27,1169,1161,8,0.68,99.4,67.91
+WP_013582405.1_Bifidobacterium_longum,Reference,3,Bifidobacterium longum,Actinomycetota,Bifidobacteriaceae,Bifidobacterium,1187,1563,376,24.06,1169,1166,3,0.26,98.23,67.59
+WP_251868742.1_Bifidobacterium_breve,Reference,3,Bifidobacterium breve,Actinomycetota,Bifidobacteriaceae,Bifidobacterium,1187,1563,376,24.06,1169,1166,3,0.26,98.23,67.57
+WP_195546325.1_Bifidobacterium_adolescentis,Reference,3,Bifidobacterium adolescentis,Actinomycetota,Bifidobacteriaceae,Bifidobacterium,1186,1563,377,24.12,1169,1166,3,0.26,98.31,67.16
+WP_415694640.1_Gardnerella_vaginalis,Reference,3,Gardnerella vaginalis,Actinomycetota,Bifidobacteriaceae,Gardnerella,1188,1563,375,23.99,1169,1166,3,0.26,98.15,66.95
+WP_058011659.1_Lactiplantibacillus_plantarum,Reference,4,Lactiplantibacillus plantarum,Bacillota,Lactobacillaceae,Lactiplantibacillus,1204,1563,359,22.97,1169,1091,78,6.67,90.61,67.66
+WP_260210480.1_Lactiplantibacillus_pentosus,Reference,4,Lactiplantibacillus pentosus,Bacillota,Lactobacillaceae,Lactiplantibacillus,1204,1563,359,22.97,1169,1091,78,6.67,90.61,67.65
+WP_057706104.1_Lactiplantibacillus_xiangfangensis,Reference,4,Lactiplantibacillus xiangfangensis,Bacillota,Lactobacillaceae,Lactiplantibacillus,1204,1563,359,22.97,1169,1091,78,6.67,90.61,67.65
+WP_057807779.1_Pediococcus_ethanolidurans,Reference,4,Pediococcus ethanolidurans,Bacillota,Lactobacillaceae,Pediococcus,1206,1563,357,22.84,1169,1091,78,6.67,90.46,66.37
+WP_327759653.1_Staphylococcus_aureus,Reference,5,Staphylococcus aureus,Bacillota,Staphylococcaceae,Staphylococcus,1183,1563,380,24.31,1169,1090,79,6.76,92.14,68.82
+WP_031787941.1_Staphylococcus_argenteus,Reference,5,Staphylococcus argenteus,Bacillota,Staphylococcaceae,Staphylococcus,1183,1563,380,24.31,1169,1090,79,6.76,92.14,68.74
+WP_161375408.1_Staphylococcus_epidermidis,Reference,5,Staphylococcus epidermidis,Bacillota,Staphylococcaceae,Staphylococcus,1183,1563,380,24.31,1169,1090,79,6.76,92.14,68.47
+WP_325889311.1_Mammaliicoccus_sciuri,Reference,5,Mammaliicoccus sciuri,Bacillota,Staphylococcaceae,Mammaliicoccus,1184,1563,379,24.25,1169,1091,78,6.67,92.15,67.64
+WP_195184466.1_Escherichia_coli,Outgroup,Outgroup,Escherichia coli,Pseudomonadota,Enterobacteriaceae,Escherichia,1342,1563,221,14.14,1169,1076,93,7.96,80.18,56.03

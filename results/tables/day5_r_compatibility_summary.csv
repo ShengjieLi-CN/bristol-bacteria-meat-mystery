@@ -1,0 +1,4 @@
+"method","n_tips","n_internal_nodes","is_rooted","is_binary","outgroup_tip","monophyletic_ingroup_25","monophyletic_actinomycetota_15","monophyletic_bacillota_10","monophyletic_all_5_family_clades","monophyletic_all_5_focal_subclades"
+"R_ape_dist.aa_NJ_rooted",26,25,TRUE,TRUE,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,TRUE,TRUE,TRUE
+"R_ape_BLOSUM62_NJ_rooted",26,25,TRUE,TRUE,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,TRUE,TRUE,TRUE
+"Biopython_BLOSUM62_NJ_Newick_in_R",26,25,TRUE,TRUE,"WP_195184466.1_Escherichia_coli",TRUE,TRUE,TRUE,TRUE,TRUE

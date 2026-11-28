@@ -1,0 +1,146 @@
+{
+  "tool_url": "https://blast.ncbi.nlm.nih.gov/Blast.cgi?PAGE=Proteins",
+  "cdd_tool_url": "https://www.ncbi.nlm.nih.gov/Structure/cdd/wrpsb.cgi",
+  "ncbi_protein_url": "https://www.ncbi.nlm.nih.gov/protein/",
+  "execution_date_utc": "2026-11-28",
+  "database": {
+    "name": "nr",
+    "title": "Non-redundant protein sequences (nr)",
+    "description": "All non-redundant GenBank CDS translations+PDB+SwissProt+PIR+PRF excluding environmental samples from WGS projects",
+    "posted_date": "Nov 26, 2026 4:49 AM",
+    "num_sequences": 1209545322,
+    "num_letters": 454417440004
+  },
+  "default_vs_used_parameters": {
+    "program": {
+      "default": "blastp (protein-protein BLAST)",
+      "used": "blastp (protein-protein BLAST)"
+    },
+    "database": {
+      "default": "ClusteredNR (clustered_nr)",
+      "used": "Non-redundant protein sequences (nr)"
+    },
+    "max_target_sequences": {
+      "default": 100,
+      "used_primary": 500,
+      "used_c5_excl_saureus": 250,
+      "used_targeted": 100
+    },
+    "short_queries": {
+      "default": true,
+      "used": true
+    },
+    "expect_threshold": {
+      "default": 0.05,
+      "used": 0.05
+    },
+    "word_size": {
+      "default": 5,
+      "used": 5
+    },
+    "max_matches_in_query_range": {
+      "default": 0,
+      "used": 0
+    },
+    "matrix": {
+      "default": "BLOSUM62",
+      "used": "BLOSUM62"
+    },
+    "gap_costs": {
+      "default": "Existence: 11 Extension: 1",
+      "used": "Existence: 11 Extension: 1"
+    },
+    "compositional_adjustments": {
+      "default": "Conditional compositional score matrix adjustment",
+      "used": "Conditional compositional score matrix adjustment"
+    },
+    "low_complexity_filter": {
+      "default": false,
+      "used": false
+    }
+  },
+  "runs": [
+    {
+      "rid": "GN7H9EZ2014",
+      "purpose": "Primary unfiltered nr BLASTP search for all 5 predicted representative proteins",
+      "queries": [
+        "seq074_outlet_05",
+        "seq033_outlet_05",
+        "seq053_outlet_02",
+        "seq092_outlet_08",
+        "seq068_outlet_01"
+      ],
+      "organism_include": [],
+      "organism_exclude": [],
+      "max_target_sequences": 500,
+      "submitted_ncbi_server_time": "Sat Nov 28 04:26:01 2026"
+    },
+    {
+      "rid": "GN9742Z0016",
+      "purpose": "Targeted Staphylococcaceae search excluding Staphylococcus aureus to resolve non-aureus congeneric diversity for Cluster 5",
+      "queries": [
+        "seq068_outlet_01"
+      ],
+      "organism_include": [
+        "Staphylococcaceae (taxid:90964)"
+      ],
+      "organism_exclude": [
+        "Staphylococcus aureus (taxid:1280)"
+      ],
+      "max_target_sequences": 250,
+      "submitted_ncbi_server_time": "Sat Nov 28 04:54 2026"
+    },
+    {
+      "rid": "GN9MUAD5016",
+      "purpose": "Targeted Staphylococcaceae search excluding genus Staphylococcus to recover family-level sister genera (Mammaliicoccus, Macrococcus) for Cluster 5",
+      "queries": [
+        "seq068_outlet_01"
+      ],
+      "organism_include": [
+        "Staphylococcaceae (taxid:90964)"
+      ],
+      "organism_exclude": [
+        "Staphylococcus (taxid:1279)"
+      ],
+      "max_target_sequences": 100,
+      "submitted_ncbi_server_time": "Sat Nov 28 05:02 2026"
+    },
+    {
+      "rid": "GN9896B1014",
+      "purpose": "Targeted outgroup homology search across all 5 representatives against Gammaproteobacteria (E. coli K-12, P. aeruginosa PAO1) and Deinococcota (T. thermophilus HB8)",
+      "queries": [
+        "seq074_outlet_05",
+        "seq033_outlet_05",
+        "seq053_outlet_02",
+        "seq092_outlet_08",
+        "seq068_outlet_01"
+      ],
+      "organism_include": [
+        "Escherichia coli K-12 (taxid:83333)",
+        "Pseudomonas aeruginosa PAO1 (taxid:208964)",
+        "Thermus thermophilus HB8 (taxid:300852)"
+      ],
+      "organism_exclude": [],
+      "max_target_sequences": 100,
+      "submitted_ncbi_server_time": "Sat Nov 28 04:55 2026"
+    },
+    {
+      "rid": "GN9NTCJK014",
+      "purpose": "Supplementary outgroup homology search across all 5 representatives against Alphaproteobacteria (Caulobacter vibrioides) and Bacteroidota (Bacteroides fragilis)",
+      "queries": [
+        "seq074_outlet_05",
+        "seq033_outlet_05",
+        "seq053_outlet_02",
+        "seq092_outlet_08",
+        "seq068_outlet_01"
+      ],
+      "organism_include": [
+        "Caulobacter vibrioides (taxid:155892)",
+        "Bacteroides fragilis (taxid:817)"
+      ],
+      "organism_exclude": [],
+      "max_target_sequences": 100,
+      "submitted_ncbi_server_time": "Sat Nov 28 05:03 2026"
+    }
+  ]
+}

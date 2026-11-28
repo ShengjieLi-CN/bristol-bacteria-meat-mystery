@@ -1,0 +1,14 @@
+======================================================================
+BIOLM0052 Pipeline Analysis Brief — DAY 4 Automated QC Report
+======================================================================
+[PASS] Read-only lock on input & raw_blast files: checked 14 files; writable=none
+[PASS] Courseware Python/R API compliance: forbidden_hits=none, required_courseware_APIs=True
+[PASS] Protein function & CDD table schema + CSV/TSV parity: protein_function_and_conserved_domains.csv: 5 rows x 34 cols OK; protein_function_and_conserved_domains.tsv: 5 rows x 34 cols OK
+[PASS] Selected 20 references table schema + CSV/TSV parity: selected_reference_sequences_table.csv: 20 rows x 37 cols OK; selected_reference_sequences_table.tsv: 20 rows x 37 cols OK
+[PASS] Outgroup evaluation table schema + CSV/TSV parity: outgroup_selection_and_candidates_table.csv: 5 rows x 31 cols OK; outgroup_selection_and_candidates_table.tsv: 5 rows x 31 cols OK
+[PASS] Day 5 sequence metadata table schema: sequence_metadata_for_day5_tree.csv: 26 rows x 16 cols OK
+[PASS] Independent semantic audit of 20 references & FASTAs: all 20 references match raw BLASTP metrics, 100% cover, E=0.0, >=2 genera/cluster, verbatim AA sequences
+[PASS] Day 5 downstream MSA, Biopython, R ape & figure verification: 26 standard-AA sequences, 1563-col ClustalO MSA, 3/3 R ape monophyly checks TRUE, 6 figures & session logs verified
+----------------------------------------------------------------------
+OVERALL DAY 4 QC STATUS: PASS (0 failures)
+======================================================================

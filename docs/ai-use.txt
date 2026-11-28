@@ -1,0 +1,154 @@
+AI USE STATEMENT AND PROMPT LOG
+Course: BIOLM0052 Introduction to Bioinformatics (2026)
+Assignment: Bristol Bacteria Meat Mystery - pipeline analysis and report
+Declaration category: Generative AI Category 3 (Selective)
+
+WHAT AI WAS USED FOR
+---------------------
+AI assistance (CodeBuddy / large language model assistant) was used for:
+  - drafting and refactoring shell, Python and R scripts;
+  - checking that the implementation followed the Week 3, Week 5, Week 7, Week 8
+    and Week 9 course materials;
+  - suggesting documentation structure and wording for the README and this file;
+  - identifying inconsistencies in earlier versions (for example, a Python-only
+    clustering implementation that was replaced by the R workflow required by
+    the brief, and incorrect singleton silhouette handling).
+
+WHAT AI WAS NOT USED FOR
+-------------------------
+  - No sequence, BLAST hit, accession, taxonomy or result value was invented.
+  - The online BLASTP and CD-Search searches were performed on the NCBI servers,
+    and the returned records were archived under data/raw/blast/.
+  - Every numeric result reported in the repository was recomputed by the scripts
+    from the input FASTA files and checked by independent QC scripts.
+  - The final interpretation, choice of representative sequences and choice of
+    outgroup were reviewed against the primary evidence.
+
+HOW AI OUTPUT WAS VERIFIED
+---------------------------
+  - Scripts were executed end to end from the repository root.
+  - Independent QC scripts recomputed sequence counts, distances, cluster
+    assignments, ORF coordinates, translations and tree statistics.
+  - BLAST identity, coverage and E-values were cross-checked against the archived
+    NCBI output files.
+  - Results were compared with the day-level reports in docs/reports/.
+
+PROMPT LOG (verbatim user prompts, translated where noted)
+----------------------------------------------------------
+Prompt 1 - Day 1: input organisation
+  "You are a bioinformatics student completing the Pipeline Analysis Brief.
+   Today's task: prepare the input. Main tasks: read the brief and rubric;
+   establish a GitHub repository; use Bash to collect the FASTA files and add
+   outlet information to each sequence header; check sequence counts, lengths
+   and unusual characters. Completion criteria: all 100 sequences traceable to
+   an outlet; raw data preserved; sample information table written. Create a
+   DAY1 workspace, use the course materials in the folder where possible, and
+   save the work as a markdown report."
+
+Prompt 2 - Day 1 audit
+  "Address the following issues in priority order: [priority] the DAY1
+   repository cannot be reproduced independently: use the repository's own
+   data/raw as the standard input, or provide an explicit configurable input
+   path, and update the README; [priority] the Bash QC does not fail when an
+   anomaly is detected: compute each anomaly class, summarise failure
+   conditions, print CHECK/FAIL and return a non-zero status; print PASS only
+   when all conditions are met; [correction] the standard deviation is wrong:
+   the sample SD (n-1) over all 100 lengths is 105.9967652451 bp, to be written
+   as 106.00 bp; [correction] claims about complete ORFs and trimming reasons
+   exceed the evidence: call them candidate reading frames at this stage and
+   leave ORF selection to Day 3; [not verified] GitHub remote: DAY1/.git has no
+   remote, so only the local repository can be confirmed."
+
+Prompt 3 - Day 2: identify sequence groups
+  "Today's task: identify sequence groups. Main tasks: following Week 5
+   Exercises 1-2, determine a suitable distance method; carry out PCoA,
+   k-means and silhouette analysis. Completion criteria: determine and justify
+   the number of groups; produce two PCoA plots; prepare an outlet x sequence
+   group table. Create a DAY2 workspace, use the course materials, and record
+   manual steps and parameters in markdown as you go."
+
+Prompt 4 - Day 2 audit
+  "Issues that must be addressed: [high priority] the brief requires R but the
+   analysis was actually Python: run the distance, PCoA, k-means, silhouette
+   and plotting workflow in a working R environment and save logs, sessionInfo
+   and outputs; [high priority] singleton silhouette values are wrong and
+   affect the k-scan table: use the standard definition (0 for singletons) and
+   regenerate all tables, figures and quoted values; [high priority
+   methodological issue] five group templates were defined before clustering
+   and k was then hard-coded to 5: use a standard MSA workflow that does not
+   read these preset labels, recompute distances and clustering, and let the
+   scanned optimal_k drive the result; also correct over-strong claims about
+   species/genera from a single gene, the reported pairwise site range,
+   nstart=50 and ARI=1, add per-sample metadata checks and contingency-table
+   recomputation to QC, explain PCoA negative eigenvalues and distinguish local
+   Git from a remote GitHub repository."
+
+Prompt 5 - Day 2 courseware-strict revision
+  "You are a bioinformatics student; revise the DAY2 files as the teacher
+   requires. ape is not installed and JC69 was rewritten in base R from the
+   course formula: numerically correct but not the ape::dist.dna() call taught
+   in the course. ggplot2 is not installed and base R plotting was used: usable
+   but not the Week 5 ggplot2 code. Main problem:
+   DAY2/scripts/01_align_and_calculate_distances.py line 40 uses
+   Bio.Align.PairwiseAligner and substitution_matrices and a custom numpy
+   progressive MSA. Week 8 only teaches AlignIO, DistanceCalculator and
+   DistanceTreeConstructor and recommends Clustal Omega/PRANK for alignment;
+   PairwiseAligner and a hand-written progressive MSA are outside the course.
+   If required libraries are missing, install them inside DAY2."
+
+Prompt 6 - Day 3: representatives, ORFs and translation
+  "You are a bioinformatics student completing the Pipeline Analysis Brief.
+   Today's task: representative sequences and translation. Main tasks: choose
+   one representative sequence per group with an explicit justification;
+   following Weeks 7-8, use a Python workflow you understand to predict ORFs,
+   select one and translate it. Completion criteria: representative sequence
+   table, ORF selection record, protein FASTA. Create a DAY3 workspace, use the
+   course materials, and record manual steps and parameters in markdown."
+
+Prompt 7 - Day 3 refinements
+  "Correct the above and add the pandas / matplotlib analyses."
+
+Prompt 8 - Day 3 re-run
+  "DAY2 has been re-run with the standard workflow; now re-run the DAY3
+   analysis."
+
+Prompt 9 - Day 4: BLASTP, references and outgroup
+  "You are a bioinformatics student completing the Pipeline Analysis Brief.
+   Today's task: BLASTP and reference sequences. Main tasks: confirm protein
+   function and candidate taxonomy; select four appropriate reference sequences
+   for each representative protein; choose and justify an outgroup. Completion
+   criteria: save accession, taxonomy, coverage, identity, E-value and the
+   reason for each choice; download the reference sequences. Work in DAY4, use
+   the course materials, record manual steps and parameters in markdown, and
+   update the progress file. Use the NCBI online BLASTP server
+   https://blast.ncbi.nlm.nih.gov/Blast.cgi?PAGE=Proteins."
+
+Prompt 10 - Day 5: alignment and phylogeny
+  "You are a bioinformatics student completing the Pipeline Analysis Brief.
+   Today's task: alignment and phylogeny. Main tasks: following Weeks 3 and 5,
+   complete the protein MSA, inspect alignment quality, estimate a tree and
+   root it with an outgroup; assess branch support. Completion criteria: the
+   third required figure is complete; taxonomic judgements and uncertainties
+   for each group are summarised. Work in DAY5, use the course materials,
+   record manual steps and parameters in markdown, and update the progress
+   file. Acceptance criteria: (1) the day's work must not disrupt the
+   downstream workflow; (2) methods and Python/R tools must match the course
+   materials; install and configure anything missing."
+
+Prompt 11 - final repository assembly
+  "You are a bioinformatics student. Use the GitHub CLI to upload the
+   assignment code to a GitHub repository. Note that all analysis code for the
+   report is distributed across the DAY1-5 folders; read the whole workflow
+   before starting. The assignment requirements and marking criteria are in
+   'Homework requirements and scoring annotations'. Repository skeleton:
+   README.md, data/raw, data/processed, scripts/bash, scripts/R,
+   scripts/python, results/{tables,figures,alignments,trees}, docs/decisions.txt,
+   docs/ai-use.txt. The README must cover, in order: research purpose,
+   directory description, run order, dependencies and parameters, manual steps,
+   rationale for method choices, and result file locations."
+
+NOTE ON PROMPT LANGUAGE
+-----------------------
+Prompts 1-10 were originally written in Chinese and are translated here for
+readability. The English text preserves their meaning; no analytical
+instruction was added or removed in translation.

@@ -1,0 +1,5 @@
+regime_id,description,n_sequences,aligned_columns,pct_of_untrimmed_columns,removed_columns,overall_gap_pct,ingroup_gap_pct,ungapped_columns_all26,ungapped_columns_ingroup25,identical_columns_all26,identical_columns_all26_pct,variable_columns_all26,parsimony_informative_all26,parsimony_informative_all26_pct,identical_columns_ingroup25,variable_columns_ingroup25,parsimony_informative_ingroup25,min_kept_col_1based,max_kept_col_1based
+Untrimmed_Full,Full Clustal Omega 1.2.4 protein alignment without column removal,26,1563,100.0,0,24.05,24.45,1038,1076,393,25.14,876,740,47.34,458,798,737,1,1563
+TrimAl_Automated1,Primary trimmed alignment (TrimAl -automated1 heuristic optimized for ML tree inference),26,1169,74.79,394,3.24,3.06,1038,1076,393,33.62,765,667,57.06,458,698,665,3,1543
+TrimAl_Gappyout,Sensitivity control 1 (TrimAl -gappyout removing gappy indel blocks),26,1169,74.79,394,3.24,3.06,1038,1076,393,33.62,765,667,57.06,458,698,665,3,1543
+Strict_Core_NoGaps,Sensitivity control 2 (TrimAl -nogaps retaining only 100% gap-free columns across all 26 taxa),26,1038,66.41,525,0.0,0.0,1038,1038,393,37.86,645,555,53.47,458,580,554,22,1498

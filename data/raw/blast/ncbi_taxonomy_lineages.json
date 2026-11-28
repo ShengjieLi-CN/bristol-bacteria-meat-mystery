@@ -1,0 +1,96 @@
+{
+  "byteLen": 2772,
+  "count": 15,
+  "records": [
+    {
+      "acc": "WP_114328543.1",
+      "lineage": "Bacteria; Bacillati; Actinomycetota; Actinomycetes; Micrococcales; Dermabacteraceae; Brachybacterium.",
+      "organism": "Brachybacterium alimentarium",
+      "taxid": 47845
+    },
+    {
+      "acc": "WP_065247378.1",
+      "lineage": "Bacteria; Bacillati; Actinomycetota; Actinomycetes; Micrococcales; Dermabacteraceae; Dermabacter.",
+      "organism": "Dermabacter vaginalis",
+      "taxid": 1630135
+    },
+    {
+      "acc": "WP_012751038.1",
+      "lineage": "Bacteria; Bacillati; Actinomycetota; Actinomycetes; Micrococcales; Micrococcaceae; Micrococcus.",
+      "organism": "Micrococcus luteus",
+      "taxid": 1270
+    },
+    {
+      "acc": "WP_278856784.1",
+      "lineage": "Bacteria; Bacillati; Actinomycetota; Actinomycetes; Micrococcales; Micrococcaceae; Kocuria.",
+      "organism": "Kocuria palustris",
+      "taxid": 71999
+    },
+    {
+      "acc": "WP_013582405.1",
+      "lineage": "Bacteria; Bacillati; Actinomycetota; Actinomycetes; Bifidobacteriales; Bifidobacteriaceae; Bifidobacterium.",
+      "organism": "Bifidobacterium longum",
+      "taxid": 216816
+    },
+    {
+      "acc": "WP_415694640.1",
+      "lineage": "Bacteria; Bacillati; Actinomycetota; Actinomycetes; Bifidobacteriales; Bifidobacteriaceae; Gardnerella.",
+      "organism": "Gardnerella vaginalis",
+      "taxid": 2702
+    },
+    {
+      "acc": "WP_058011659.1",
+      "lineage": "Bacteria; Bacillati; Bacillota; Bacilli; Lactobacillales; Lactobacillaceae; Lactiplantibacillus.",
+      "organism": "Lactiplantibacillus plantarum",
+      "taxid": 1590
+    },
+    {
+      "acc": "WP_057807779.1",
+      "lineage": "Bacteria; Bacillati; Bacillota; Bacilli; Lactobacillales; Lactobacillaceae; Pediococcus.",
+      "organism": "Pediococcus ethanolidurans",
+      "taxid": 319653
+    },
+    {
+      "acc": "WP_327759653.1",
+      "lineage": "Bacteria; Bacillati; Bacillota; Bacilli; Caryophanales; Staphylococcaceae; Staphylococcus.",
+      "organism": "Staphylococcus aureus",
+      "taxid": 1280
+    },
+    {
+      "acc": "WP_325889311.1",
+      "lineage": "Bacteria; Bacillati; Bacillota; Bacilli; Caryophanales; Staphylococcaceae; Mammaliicoccus.",
+      "organism": "Mammaliicoccus sciuri",
+      "taxid": 1296
+    },
+    {
+      "acc": "WP_195184466.1",
+      "lineage": "Bacteria; Pseudomonadati; Pseudomonadota; Gammaproteobacteria; Enterobacterales; Enterobacteriaceae; Escherichia.",
+      "organism": "Escherichia coli",
+      "taxid": 562
+    },
+    {
+      "acc": "WP_003114335.1",
+      "lineage": "Bacteria; Pseudomonadati; Pseudomonadota; Gammaproteobacteria; Pseudomonadales; Pseudomonadaceae; Pseudomonas.",
+      "organism": "Pseudomonas aeruginosa",
+      "taxid": 287
+    },
+    {
+      "acc": "KSB87861.1",
+      "lineage": "Bacteria; Pseudomonadati; Pseudomonadota; Alphaproteobacteria; Caulobacterales; Caulobacteraceae; Caulobacter.",
+      "organism": "Caulobacter vibrioides",
+      "taxid": 155892
+    },
+    {
+      "acc": "WP_347048032.1",
+      "lineage": "Bacteria; Pseudomonadati; Bacteroidota; Bacteroidia; Bacteroidales; Bacteroidaceae; Bacteroides.",
+      "organism": "Bacteroides fragilis",
+      "taxid": 817
+    },
+    {
+      "acc": "WP_011228935.1",
+      "lineage": "Bacteria; Thermotogati; Deinococcota; Deinococci; Thermales; Thermaceae.",
+      "organism": "Thermus",
+      "taxid": 270
+    }
+  ]
+}

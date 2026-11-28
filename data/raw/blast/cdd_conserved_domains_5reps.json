@@ -1,0 +1,253 @@
+{
+  "database": "CDSEARCH/cdd v3.21",
+  "mode": "Standard",
+  "evalue_cutoff": 0.01,
+  "composition_based_adjustment": true,
+  "low_complexity_filter": false,
+  "protein_classification": "DNA-directed RNA polymerase subunit beta",
+  "architecture_id": "11478603",
+  "ec_number": "2.7.7.6",
+  "go_terms": [
+    {
+      "id": "GO:0003899",
+      "category": "Molecular Function",
+      "name": "DNA-directed 5'-3' RNA polymerase activity"
+    },
+    {
+      "id": "GO:0003677",
+      "category": "Molecular Function",
+      "name": "DNA binding"
+    },
+    {
+      "id": "GO:0032549",
+      "category": "Molecular Function",
+      "name": "ribonucleoside binding"
+    },
+    {
+      "id": "GO:0006351",
+      "category": "Biological Process",
+      "name": "DNA-templated transcription"
+    },
+    {
+      "id": "GO:0000428",
+      "category": "Cellular Component",
+      "name": "DNA-directed RNA polymerase complex"
+    }
+  ],
+  "cath_superfamilies": [
+    "2.40.50.150",
+    "2.40.50.100",
+    "2.30.150.10",
+    "3.90.1100.10",
+    "2.40.270.10"
+  ],
+  "queries": {
+    "seq074_outlet_05": {
+      "length_aa": 1162,
+      "domains": [
+        {
+          "name": "rpoB",
+          "accession": "PRK00405",
+          "description": "DNA-directed RNA polymerase subunit beta",
+          "interval": "19-1127",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RpoB",
+          "accession": "COG0085",
+          "description": "DNA-directed RNA polymerase, beta subunit/140 kD subunit [Transcription]",
+          "interval": "20-1125",
+          "evalue": "0.0"
+        },
+        {
+          "name": "rpoB",
+          "accession": "TIGR02013",
+          "description": "DNA-directed RNA polymerase, beta subunit",
+          "interval": "16-1120",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_B_RPB2",
+          "accession": "cd00653",
+          "description": "RNA polymerase beta subunit",
+          "interval": "35-1120",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_Rpb2_6",
+          "accession": "pfam00562",
+          "description": "RNA polymerase Rpb2, domain 6",
+          "interval": "654-1045",
+          "evalue": "5.89e-163"
+        }
+      ]
+    },
+    "seq033_outlet_05": {
+      "length_aa": 1168,
+      "domains": [
+        {
+          "name": "rpoB",
+          "accession": "PRK00405",
+          "description": "DNA-directed RNA polymerase subunit beta",
+          "interval": "23-1136",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RpoB",
+          "accession": "COG0085",
+          "description": "DNA-directed RNA polymerase, beta subunit/140 kD subunit [Transcription]",
+          "interval": "23-1134",
+          "evalue": "0.0"
+        },
+        {
+          "name": "rpoB",
+          "accession": "TIGR02013",
+          "description": "DNA-directed RNA polymerase, beta subunit",
+          "interval": "23-1129",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_B_RPB2",
+          "accession": "cd00653",
+          "description": "RNA polymerase beta subunit",
+          "interval": "38-1129",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_Rpb2_6",
+          "accession": "pfam00562",
+          "description": "RNA polymerase Rpb2, domain 6",
+          "interval": "639-1054",
+          "evalue": "4.84e-168"
+        }
+      ]
+    },
+    "seq053_outlet_02": {
+      "length_aa": 1187,
+      "domains": [
+        {
+          "name": "rpoB",
+          "accession": "PRK00405",
+          "description": "DNA-directed RNA polymerase subunit beta",
+          "interval": "25-1146",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RpoB",
+          "accession": "COG0085",
+          "description": "DNA-directed RNA polymerase, beta subunit/140 kD subunit [Transcription]",
+          "interval": "29-1144",
+          "evalue": "0.0"
+        },
+        {
+          "name": "rpoB",
+          "accession": "TIGR02013",
+          "description": "DNA-directed RNA polymerase, beta subunit",
+          "interval": "25-1139",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_B_RPB2",
+          "accession": "cd00653",
+          "description": "RNA polymerase beta subunit",
+          "interval": "44-1139",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_Rpb2_6",
+          "accession": "pfam00562",
+          "description": "RNA polymerase Rpb2, domain 6",
+          "interval": "644-1064",
+          "evalue": "2.99e-173"
+        }
+      ]
+    },
+    "seq092_outlet_08": {
+      "length_aa": 1204,
+      "domains": [
+        {
+          "name": "rpoB",
+          "accession": "PRK00405",
+          "description": "DNA-directed RNA polymerase subunit beta",
+          "interval": "6-1151",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RpoB",
+          "accession": "COG0085",
+          "description": "DNA-directed RNA polymerase, beta subunit/140 kD subunit [Transcription]",
+          "interval": "17-1149",
+          "evalue": "0.0"
+        },
+        {
+          "name": "rpoB",
+          "accession": "TIGR02013",
+          "description": "DNA-directed RNA polymerase, beta subunit",
+          "interval": "13-1144",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_B_RPB2",
+          "accession": "cd00653",
+          "description": "RNA polymerase beta subunit",
+          "interval": "32-1144",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_Rpb2_6",
+          "accession": "pfam00562",
+          "description": "RNA polymerase Rpb2, domain 6",
+          "interval": "683-1069",
+          "evalue": "0.0"
+        }
+      ]
+    },
+    "seq068_outlet_01": {
+      "length_aa": 1183,
+      "domains": [
+        {
+          "name": "rpoB",
+          "accession": "PRK00405",
+          "description": "DNA-directed RNA polymerase subunit beta",
+          "interval": "3-1151",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RpoB",
+          "accession": "COG0085",
+          "description": "DNA-directed RNA polymerase, beta subunit/140 kD subunit [Transcription]",
+          "interval": "14-1147",
+          "evalue": "0.0"
+        },
+        {
+          "name": "rpoB",
+          "accession": "TIGR02013",
+          "description": "DNA-directed RNA polymerase, beta subunit",
+          "interval": "10-1144",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_B_RPB2",
+          "accession": "cd00653",
+          "description": "RNA polymerase beta subunit",
+          "interval": "29-1145",
+          "evalue": "0.0"
+        },
+        {
+          "name": "RNA_pol_Rpb2_6",
+          "accession": "pfam00562",
+          "description": "RNA polymerase Rpb2, domain 6",
+          "interval": "674-1069",
+          "evalue": "0.0"
+        },
+        {
+          "name": "PRK00566",
+          "accession": "PRK00566",
+          "description": "DNA-directed RNA polymerase subunit beta' (weak short overlap)",
+          "interval": "281-320",
+          "evalue": "3.92e-3"
+        }
+      ]
+    }
+  }
+}

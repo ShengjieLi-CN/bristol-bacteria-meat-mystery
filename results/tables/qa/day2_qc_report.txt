@@ -1,0 +1,42 @@
+======================================================================
+  BIOLM0052 Pipeline Analysis Brief - DAY 2 Clustering & PCoA QC      
+  Generated: 2026-11-27 11:33:24 UTC
+======================================================================
+
+1. SELF-CONTAINED READ-ONLY INPUT, CLUSTAL OMEGA & R SESSION CHECK
+----------------------------------------------------------------------
+  Input file all_sequences_combined.fasta : PRESENT (read-only 0444: YES)
+  Input file sample_info_table.csv        : PRESENT (read-only 0444: YES)
+  Clustal Omega Log & Guide Tree          : VERIFIED (Clustal Omega version  : 1.2.4)
+  Step 1 Script Compliance (ClustalO+AlignIO): VERIFIED
+  Step 2 Script Compliance (ape+ggplot2)  : VERIFIED
+  R Execution Log (r_session_info.txt)    : VERIFIED (R version 4.3.3 (2024-02-29); ape, ggplot2, cluster attached)
+
+2. HOMOLOGOUS MULTIPLE SEQUENCE ALIGNMENT (CLUSTAL OMEGA) CHECK
+----------------------------------------------------------------------
+  Aligned sequences count        : 100 (expected: 100)
+  Uniform aligned column length  : 3897 bp (unequal: 0)
+  Invalid chars (non-ACGT-)      : 0
+
+3. SAMPLE-LEVEL METADATA, SILHOUETTE & CONTINGENCY TABLE CROSS-CHECK
+----------------------------------------------------------------------
+  Un-gapped MSA vs Raw FASTA     : 100/100 IDENTICAL (verified via Bio.AlignIO)
+  All 10 CSV schemas & types     : VERIFIED (exact column counts, numeric ranges & ARI)
+  JC69 matrix (100x100)          : VALID (0 NaN, min=0.0403, max=0.7693)
+  Sample-level metadata check    : 100/100 rows match Day 1 sample_info_table.csv
+  Dynamic optimal_k & silhouette : VERIFIED (optimal_k = 5, mean = 0.8123, range = [0.6933, 0.8920])
+  Outlet x Cluster cross-check   : 100% CELL-BY-CELL MATCH (counts & proportions)
+
+4. REQUIRED FIGURES VERIFICATION
+----------------------------------------------------------------------
+  Figure fig1_pcoa_by_outlet.png                : OK ( 162845 bytes)
+  Figure fig1_pcoa_by_outlet.svg                : OK ( 119246 bytes)
+  Figure fig2_pcoa_by_cluster.png               : OK ( 192113 bytes)
+  Figure fig2_pcoa_by_cluster.svg               : OK ( 150521 bytes)
+  Figure fig3_pcoa_axes12_and_34_comparison.png : OK ( 581800 bytes)
+  Figure fig4_silhouette_analysis.png           : OK ( 234298 bytes)
+  Figure fig5_outlet_cluster_distribution.png   : OK ( 145604 bytes)
+
+======================================================================
+  QC SUMMARY: PASS — ALL DAY 2 CLUSTAL OMEGA, R (ape+ggplot2) & FIGURES VERIFIED 
+======================================================================

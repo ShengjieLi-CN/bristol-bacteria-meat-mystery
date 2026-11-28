@@ -1,0 +1,147 @@
+Bristol Bacteria Meat Mystery - Method Decisions and Manual Operations
+Course: BIOLM0052 Introduction to Bioinformatics (2026)
+Last updated: 2026-11-28
+
+This file records why each analytical step was done the way it was, and every
+operation that could not be captured by a script. Script names refer to the
+numbered files in scripts/bash, scripts/R and scripts/python.
+
+1. DATA PREPARATION (scripts/bash/01_prepare_fasta.sh, 02_qc_sequences.sh)
+   - The 100 reads were already quality-trimmed by the sequencing laboratory, so no
+     additional base trimming was applied. Only length, alphabet and header
+     integrity were checked.
+   - The outlet name is appended to every sequence header (seq001_outlet_08) rather
+     than stored in a separate mapping file. This keeps provenance attached to the
+     sequence through every downstream tool (Biopython, ape, Clustal Omega, BLAST).
+   - Raw FASTA files are kept unchanged under data/raw/sequences_by_outlet and are
+     never edited. All later files are derived copies.
+   - QC gates: 100 sequences, 8 outlets, unique headers, only A/C/G/T, lengths
+     3,126-3,615 bp, total 350,233 bp. One sequence (seq024_outlet_05, 3,439 bp)
+     is not a multiple of three; it is retained because it is a valid read and is
+     handled by the reading-frame logic, not discarded.
+
+2. WHY ALIGN BEFORE COMPUTING DISTANCES
+   - The reads differ in length (3,126-3,615 bp). Pairwise deletion without an
+     alignment would compare non-homologous positions. A multiple sequence
+     alignment therefore precedes all distance calculations.
+   - Clustal Omega 1.2.4 was used because it is the aligner demonstrated in the
+     Week 3 practical and Week 8 worksheet. Default progressive alignment settings
+     were used, with --output-order=input-order so that sequence order is stable.
+   - The resulting DNA alignment has 3,897 columns and a 2,848-bp gap-free core.
+
+3. DISTANCE, PCoA, k-MEANS AND SILHOUETTE (scripts/R/01_pcoa_kmeans_silhouette.R)
+   - Primary distance: ape::dist.dna(model = "JC69", pairwise.deletion = TRUE).
+     JC69 is the course-standard model and corrects for multiple substitutions at
+     the same site; pairwise deletion retains the 2,883-3,615 shared sites per pair.
+   - Raw p-distance, K80 and complete-deletion variants were computed as sensitivity
+     checks (M1-M5). All five aligned-data schemes returned identical partitions
+     (ARI = 1.0000), so the choice of distance model does not drive the grouping.
+   - PCoA: stats::cmdscale(k = 10, eig = TRUE). Ten axes were retained because the
+     first four explain 94.92% of the positive-eigenvalue variance; axes 1-2 explain
+     78.84% and are shown in the required figures.
+   - k-means: Hartigan-Wong, nstart = 50, iter.max = 100, set.seed(123), run on
+     PCoA1-10. k = 2..10 was scanned.
+   - Silhouette: cluster::silhouette with the standard definition (singleton
+     silhouette = 0). Mean silhouette is maximal at k = 5 (0.8123), and k = 5 also
+     matches the five well-separated PCoA clouds and the outlet distribution.
+   - The number of groups was therefore not fixed in advance: it is the value that
+     maximises silhouette width and is stable across distance schemes.
+
+4. REPRESENTATIVE SEQUENCE SELECTION (scripts/python/03_select_representatives.py)
+   - A two-stage rule was used. First, only full-length, coding-complete sequences
+     are eligible: length equal to the cluster modal length, length divisible by 3,
+     canonical bacterial start (ATG/GTG/TTG), canonical stop (TAA/TAG/TGA), and no
+     internal stop. This excluded 23 truncated reads.
+   - Among eligible sequences, the medoid (minimum mean within-cluster JC69
+     distance) was chosen, with ties broken by distance to the majority consensus
+     and then by PCoA centroid distance.
+   - A cluster centroid representative was also exported as a sensitivity control.
+   - Representatives: seq074_outlet_05 (C1), seq033_outlet_05 (C2),
+     seq053_outlet_02 (C3), seq092_outlet_08 (C4), seq068_outlet_01 (C5).
+
+5. ORF PREDICTION AND TRANSLATION (scripts/python/04_predict_orfs_translate.py)
+   - All six reading frames (+1,+2,+3,-1,-2,-3) on both strands were enumerated
+     with a codon table written from the Week 7 worksheet (AAs/Base1/Base2/Base3).
+   - The selected CDS must begin with a bacterial start codon, end with a stop
+     codon, contain no internal stop, and cover the full length of the read.
+   - Translation uses NCBI Genetic Code Table 11, with the initiation codon
+     translated as methionine (Biopython cds=True semantics). This was cross-checked
+     against Bio.Seq.translate(table=11).
+   - All five representatives selected the forward +1 frame covering 100% of the
+     read, producing proteins of 1,162-1,204 aa.
+   - An ATG-only alternative was recorded to show that forcing the first internal
+     ATG would remove 47-98 N-terminal amino acids and break the RpoB reading frame.
+
+6. BLASTP, PROTEIN IDENTIFICATION AND REFERENCE SELECTION
+   (scripts/python/06_curate_blastp_references.py)
+   - MANUAL STEP: the five predicted proteins were submitted to the NCBI online
+     Protein BLAST server (https://blast.ncbi.nlm.nih.gov/Blast.cgi?PAGE=Proteins),
+     standard nr database, Max target sequences = 500. The RIDs were GN7H9EZ2014
+     for the primary screen and GN9742Z0016 / GN9MUAD5016 for the Staphylococcus
+     organism-restricted screens. Hits were exported and archived under
+     data/raw/blast/ so that the analysis can be re-run offline.
+   - MANUAL STEP: conserved domains were checked with NCBI CD-Search v3.21 and the
+     result JSON was archived (cdd_conserved_domains_5reps.json).
+   - All five proteins were identified as the bacterial DNA-directed RNA polymerase
+     beta subunit (RpoB, EC 2.7.7.6), with 100% query coverage, E = 0.0, and
+     99.91-100.00% identity to named species.
+   - Four reference sequences per group were chosen to combine (i) the closest
+     species-level match, (ii) additional species in the same genus, and (iii) a
+     sister genus in the same family. This gives taxonomic breadth without leaving
+     the family. Accessions, identity, coverage, E-values and the reason for each
+     choice are in results/tables/selected_reference_sequences_table.csv.
+   - MANUAL STEP: the 20 RefSeq protein FASTA records and the outgroup record were
+     downloaded from NCBI and saved; cleaned copies are in data/processed/.
+   - Outgroup: WP_195184466.1 (Escherichia coli K-12, Pseudomonadota,
+     Gammaproteobacteria). It is a genuine RpoB orthologue (E = 0.0, 1,342 aa) from
+     a different bacterial supergroup (Gracilicutes) than the ingroup
+     (Actinomycetota and Bacillota), so it can root the tree without being closer
+     to any one ingroup group. Alternative outgroups from Pseudomonas,
+     Caulobacter, Bacteroides and Thermus were compared and are documented in
+     results/tables/outgroup_selection_and_candidates_table.csv.
+
+7. PROTEIN MSA AND TRIMMING (scripts/python/08_protein_msa_trimming.py)
+   - The 26 proteins (5 representatives + 20 references + 1 outgroup) were aligned
+     with Clustal Omega 1.2.4 (1,563 columns; 1,038 gap-free core columns).
+   - TrimAl 1.5 was used in -automated1 mode as the primary alignment (1,169
+     columns; gaps reduced from 24.05% to 3.24%; 90.1% of parsimony-informative
+     sites retained). -gappyout gave the same 1,169 columns; a strict no-gap core
+     (1,038 columns) and the untrimmed alignment were kept as sensitivity analyses.
+   - Trimming was evaluated rather than assumed: trees from all four regimes were
+     compared and the ingroup topology was unchanged.
+
+8. PHYLOGENY (scripts/R/03_estimate_tree.R)
+   - Twelve empirical amino-acid substitution models were compared by AIC in
+     phangorn. LG+G4+I+F was selected (AIC 29,548.62; Delta AIC >= 98.3 versus the
+     next model). The +G4+I terms model rate heterogeneity across RpoB domains and
+     +F models the 38.9-66.9% genomic GC gradient.
+   - ML tree: phangorn::pml + optim.pml(rearrangement = "NNI"). NJ trees with
+     BLOSUM62 and LG distances were estimated as independent controls.
+   - Support: 500 non-parametric ML bootstrap replicates (set.seed(2026)) plus
+     200-replicate sensitivity bootstraps for untrimmed and strict-core
+     alignments, and 1,000-replicate NJ bootstraps.
+   - Rooting: the tree was rooted on WP_195184466.1 with treesurgeon::root_node().
+   - Topology was compared between NJ and ML with phytools::cophylo and
+     Robinson-Foulds distance.
+   - Result: five ingroup clades corresponding to the five sequence groups, with
+     high support; Cluster 5 falls inside the Staphylococcus aureus species complex
+     and is restricted to outlet_01 and outlet_02.
+
+9. INTERPRETATION BOUNDARIES
+   - A sequence group is an operational cluster, not automatically a species.
+   - rpoB is a single locus. High identity supports species-level identification but
+     cannot resolve recent species complexes on its own; hence Cluster 5 is reported
+     as the S. aureus complex (cf. S. aureus), not as a confirmed species.
+   - Detection of an S. aureus-complex rpoB sequence in a food sample indicates a
+     potential enterotoxin risk but does not prove toxin gene expression, viable
+     cells, or a link to the clinical cases. No clinical isolate genomes were
+     available.
+
+10. MANUAL OPERATIONS SUMMARY
+   - Online NCBI BLASTP submissions and RID retrieval (5 proteins, 3 search sets).
+   - NCBI CD-Search conserved-domain lookup.
+   - Download of 20 RefSeq reference proteins, 5 candidate outgroups and the
+     primary outgroup; all raw downloads archived under data/raw/blast/.
+   - Local installation of Clustal Omega 1.2.4 and TrimAl 1.5 (binaries are not
+     committed; see README for installation).
+   - All other steps are scripted and reproducible from the repository root.
