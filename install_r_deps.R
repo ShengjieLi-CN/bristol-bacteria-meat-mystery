@@ -1,15 +1,5 @@
 #!/usr/bin/env Rscript
-# ==============================================================================
-# install_r_deps.R - install the R packages used by this pipeline
-#
-# Run once before scripts/R/*.R:
-#   Rscript install_r_deps.R
-#
-# treesurgeon is NOT on CRAN. It is installed from GitHub and its dependency
-# chain (TreeDist / Quartet -> fs / shiny) needs the libuv development headers.
-# On Ubuntu/Debian install them first:
-#   sudo apt-get install libuv1-dev
-# ==============================================================================
+
 
 cran_packages <- c(
   "ape", "cluster", "ggplot2", "gridExtra",
