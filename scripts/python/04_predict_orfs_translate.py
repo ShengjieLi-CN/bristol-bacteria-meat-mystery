@@ -466,7 +466,13 @@ def main():
         arom_val = round(pa.aromaticity(), 4)
         instab_val = round(pa.instability_index(), 2)
         ambig_count = sum(1 for aa in prot_week7_cds if aa in AMBIGUOUS_AAS)
-        aa_pct_dict = pa.get_amino_acids_percent()
+        # Biopython <= 1.87 exposes get_amino_acids_percent(); 1.88+ exposes the
+        # equivalent amino_acids_percent property. Support both APIs.
+        aa_pct_dict = (
+            pa.amino_acids_percent
+            if hasattr(pa, "amino_acids_percent")
+            else pa.get_amino_acids_percent()
+        )
         prot_sha256_16 = hashlib.sha256(prot_week7_cds.encode("utf-8")).hexdigest()[:16]
 
         orf_summary_rows.append({

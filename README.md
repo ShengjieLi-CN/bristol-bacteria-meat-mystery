@@ -40,6 +40,8 @@ The analysis asks five questions:
 ```text
 .
 ├── README.md
+├── requirements.txt                   # pinned Python packages (Biopython 1.83)
+├── install_r_deps.R                   # installs CRAN packages + treesurgeon from GitHub
 ├── data/
 │   ├── raw/
 │   │   ├── sequences_by_outlet/       # 100 original FASTA files, 8 outlet folders (unmodified)
@@ -122,7 +124,11 @@ Or run everything with:
 bash scripts/run_all.sh
 ```
 
-Stages 2 and 5 require `clustalo` on `PATH` (or `CLUSTALO_BIN`). Stage 5 also requires `trimal` (or `TRIMAL_BIN`). If the tools are installed in `tools/`, the scripts pick them up automatically.
+Stages 2 and 5 require `clustalo` on `PATH` (or `CLUSTALO_BIN`). Stage 5 also requires `trimal` (or `TRIMAL_BIN`). The scripts resolve each tool from the environment variable first, then `tools/`, then `PATH`. If the tools are installed in `tools/`, they are picked up automatically.
+
+### Reproducibility check
+
+A clean-room run from `data/raw/` only (no committed results, no `data/processed/`) completed all 14 stages. Result tables, alignments and Newick trees were byte-identical to the committed versions; PNG figures were pixel-identical. The full test protocol, environment table and comparison are in [`docs/reproducibility.md`](docs/reproducibility.md).
 
 **Expected outputs of each stage**
 
@@ -156,13 +162,36 @@ Stages 2 and 5 require `clustalo` on `PATH` (or `CLUSTALO_BIN`). Stage 5 also re
 | Clustal Omega | 1.2.4 | DNA and protein multiple sequence alignment |
 | TrimAl | 1.5.rev1 | alignment trimming |
 
-Install the R packages with:
+### Python environment
+
+The exact Python versions used for the reported results are pinned in `requirements.txt`:
 
 ```bash
-Rscript -e 'install.packages(c("ape","cluster","ggplot2","gridExtra","phangorn","phytools","treesurgeon"))'
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-`treesurgeon` may need to be installed from its repository if it is not on CRAN. Clustal Omega and TrimAl are available from Ubuntu/Debian as `clustalo` and `trimal`, or as precompiled binaries placed in `tools/`.
+Biopython **must not be upgraded blindly**. Releases after 1.87 renamed `ProteinAnalysis.get_amino_acids_percent()` to the `amino_acids_percent` property; `scripts/python/04_predict_orfs_translate.py` now supports both APIs, but 1.83 is the version used for every reported output and is the pinned version in `requirements.txt`.
+
+### R environment
+
+Run the installer once:
+
+```bash
+Rscript install_r_deps.R
+```
+
+This installs `ape`, `cluster`, `ggplot2`, `gridExtra`, `phangorn` and `phytools` from CRAN, then `treesurgeon` from GitHub. `treesurgeon` is **not on CRAN**; it lives at `github.com/evo-palaeo/treesurgeon`. Its dependency chain (TreeDist / Quartet → fs / shiny) needs the libuv development headers, so on Ubuntu/Debian run:
+
+```bash
+sudo apt-get install libuv1-dev
+Rscript -e 'remotes::install_github("evo-palaeo/treesurgeon")'
+```
+
+### Alignment tools
+
+Clustal Omega and TrimAl are available from Ubuntu/Debian as `clustalo` and `trimal`, or as precompiled binaries placed in `tools/`.
 
 ### Key parameters
 

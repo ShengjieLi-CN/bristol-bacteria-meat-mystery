@@ -430,7 +430,15 @@ cand_names  <- names(og_cand_raw)
 pa_idx <- grep("^WP_003114335\\.1", cand_names)[1]
 bf_idx <- grep("^WP_347048032\\.1", cand_names)[1]
 
-clustalo_bin <- Sys.getenv("CLUSTALO_BIN", unset = file.path(base_dir, "tools", "clustalo"))
+# Resolve Clustal Omega from CLUSTALO_BIN, <repo>/tools/, or PATH
+clustalo_bin <- Sys.getenv("CLUSTALO_BIN", unset = "")
+if (!nzchar(clustalo_bin)) {
+  local_clustalo <- file.path(base_dir, "tools", "clustalo")
+  clustalo_bin <- if (file.exists(local_clustalo)) local_clustalo else Sys.which("clustalo")
+}
+if (!nzchar(clustalo_bin) || !file.exists(clustalo_bin)) {
+  stop("Clustal Omega not found: set CLUSTALO_BIN, place it in tools/, or put it on PATH")
+}
 ing_unaligned <- ape::read.FASTA(file.path(base_dir, "data", "processed", "combined_26_proteins_for_day5.fasta"), type = "AA")[ingroup_tips]
 
 eval_alt_outgroup <- function(og_aabin_single, clean_og_id, species_label) {

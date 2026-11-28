@@ -1,0 +1,12 @@
+# Python dependencies for the Bristol Bacteria Meat Mystery pipeline.
+# Install with: python3 -m pip install -r requirements.txt
+#
+# Biopython MUST stay on 1.83: the script was validated against this release.
+# Newer releases renamed ProteinAnalysis.get_amino_acids_percent() to the
+# amino_acids_percent property. The script now supports both APIs, but 1.83 is
+# the version used for every reported result.
+biopython==1.83
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2

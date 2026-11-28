@@ -199,12 +199,26 @@ def main() -> None:
     for d in [proc_dir, res_dir, aln_dir, tree_dir, fig_dir]:
         d.mkdir(parents=True, exist_ok=True)
 
-    clustalo_bin = Path(os.environ.get("CLUSTALO_BIN", base_dir / "tools" / "clustalo"))
-    trimal_bin = Path(os.environ.get("TRIMAL_BIN", base_dir / "tools" / "trimal"))
-    if not clustalo_bin.is_file():
-        raise FileNotFoundError(f"Missing Clustal Omega binary at {clustalo_bin} (set CLUSTALO_BIN)")
-    if not trimal_bin.is_file():
-        raise FileNotFoundError(f"Missing TrimAl binary at {trimal_bin} (set TRIMAL_BIN)")
+    def resolve_tool(env_var: str, local_name: str, path_name: str) -> Path:
+        """Resolve a tool from $ENV_VAR, <repo>/tools/, or PATH, in that order."""
+        env_value = os.environ.get(env_var)
+        if env_value:
+            candidate = Path(env_value)
+            if candidate.is_file():
+                return candidate
+            raise FileNotFoundError(f"{env_var} is set to {candidate}, but that file does not exist")
+        local_bin = base_dir / "tools" / local_name
+        if local_bin.is_file():
+            return local_bin
+        path_bin = shutil.which(path_name)
+        if path_bin:
+            return Path(path_bin)
+        raise FileNotFoundError(
+            f"Missing {path_name}: set {env_var}, place it in tools/, or put it on PATH"
+        )
+
+    clustalo_bin = resolve_tool("CLUSTALO_BIN", "clustalo", "clustalo")
+    trimal_bin = resolve_tool("TRIMAL_BIN", "trimal", "trimal")
 
     # Load & cross-check 26 input protein sequences and metadata
     comb_fasta = proc_dir / "combined_26_proteins_for_day5.fasta"
